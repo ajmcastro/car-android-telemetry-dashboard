@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="now_weather_title">Meteorologia</string>
+    <string name="now_weather_none">Ainda sem previsão</string>
+    <string name="now_vehicle_title">Veículo</string>
+    <string name="now_vehicle_none">Sem ligação</string>
+</resources>

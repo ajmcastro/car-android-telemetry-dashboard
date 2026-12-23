@@ -1,0 +1,22 @@
+# Privacy
+
+**Version 0.1.0 collects, stores and sends nothing.** It asks for no permission, not even internet access.
+
+Later versions will need some data to work. These are the limits they are built to, and this page is updated with each
+feature:
+
+| Data | Use | Leaves the car? |
+|---|---|---|
+| Vehicle readings | Shown, recorded as trips | No |
+| Position | Weather, trips | Rounded to about 1 km, to the weather service only |
+| Vehicle identification number | Choosing the car's profile, in memory only | No, and it isn't stored |
+| Bluetooth adapters | Connecting to yours | No |
+
+- No account, no advertising, no analytics and no server of ours.
+- Android's cloud backup and device transfer are switched off for the app's data.
+- Every permission can be refused, and trips can be deleted in the app.
+
+Google Play has its own data practices, which this page doesn't cover.
+
+Questions: open an issue on [GitHub](https://github.com/ajmcastro/car-android-telemetry-dashboard/issues), without personal
+details.

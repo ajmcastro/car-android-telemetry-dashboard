@@ -1,0 +1,80 @@
+# Canopy Drive
+
+**Weather and smart alerts while you drive, a full telemetry dashboard while you're parked**, on cars with Google
+built-in (Android Automotive OS).
+
+> [!NOTE]
+> **Status: early development.** The app builds and opens one screen without data. Nothing below under "What it will do"
+> exists yet. Progress is in the [implementation plan](docs/IMPLEMENTATION_PLAN.md).
+
+> [!IMPORTANT]
+> Canopy Drive is **advisory only**. It doesn't replace your car's instruments or warnings. It will only read from the
+> car, never write to it.
+
+## What it will do
+
+| | |
+|---|---|
+| **While driving** | Weather here and ahead, and short alerts, on Google's driver-safe templates |
+| **While parked** | Dashboard with engine, energy, weather and trip history. The system blocks it when you drive |
+| **Smart alerts** | Possible ice, high revs on a cold engine, low battery voltage, heavy rain ahead |
+| **Vehicle data** | From an OBDLink MX+ adapter over Bluetooth, with the car's own data filling gaps |
+| **No car needed** | A simulated car will run the whole app on the emulator |
+| **Private** | No account, no analytics, no server of ours. See [PRIVACY.md](PRIVACY.md) |
+
+The first target is the 2026 Mazda CX-5. Whether its head unit accepts the adapter is still to be tested.
+
+## Build it
+
+You need the Android SDK, for example through a current Android Studio, and JDK 17 or newer to start Gradle. The build
+itself runs on JDK 25, which Gradle downloads once if it is missing.
+
+```bash
+./gradlew assembleDebug
+```
+
+If the SDK isn't found, set `ANDROID_HOME`, or open the project once in Android Studio.
+
+| Flavour | Contains | For |
+|---|---|---|
+| `personal` | Everything, including the parked dashboard | Your own car, through Play internal testing |
+| `store` | Driving templates, setup and settings | Public release |
+
+Two flavours exist because Google doesn't allow a weather app to have a rich parked screen in its public store
+([details](docs/IMPLEMENTATION_PLAN.md#11-the-parked-dashboard-cant-go-to-play-production-in-this-form)).
+
+## Try it on the emulator
+
+1. In Android Studio's Device Manager, create an **Automotive** device with an API 35 image **without** Google Play. On
+   an image with Play, a build of your own is blocked while driving.
+2. Install the app:
+
+```bash
+./gradlew installPersonalDebug
+```
+
+3. Open **Canopy** from the app grid.
+
+The screen is drawn by Google's Automotive App Host. If the emulator asks for it, it needs to be installed or updated.
+
+In a real car, an app must come from Google Play to be usable while driving.
+
+## Project layout
+
+| Path | Content |
+|---|---|
+| `core/` | Pure Kotlin: signals, OBD, alert rules. No Android, so it is tested in seconds |
+| `app/` | The Android Automotive app |
+| `buildSrc/` | A check of driver distraction rules in every manifest that is built |
+| `docs/` | Plan and guides |
+
+## Contributing
+
+Ideas and reports from other cars are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licence
+
+[MIT](LICENSE). Weather data will come from [Open-Meteo](https://open-meteo.com/) under CC BY 4.0. Its free service is
+for non-commercial use.
+
+Not affiliated with Mazda, Google, OBD Solutions or Open-Meteo. Names are trademarks of their owners.

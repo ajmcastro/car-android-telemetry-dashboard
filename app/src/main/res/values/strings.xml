@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Canopy Drive</string>
+    <string name="launcher_name" translatable="false">Canopy</string>
+
+    <string name="now_weather_title">Weather</string>
+    <string name="now_weather_none">No forecast yet</string>
+    <string name="now_vehicle_title">Vehicle</string>
+    <string name="now_vehicle_none">Not connected</string>
+</resources>

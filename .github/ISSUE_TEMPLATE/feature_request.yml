@@ -1,0 +1,16 @@
+name: Idea
+description: Suggest an improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would it help you do in the car?
+    validations:
+      required: true
+  - type: dropdown
+    id: when
+    attributes:
+      label: When would you use it?
+      description: While driving, Google allows only simple template screens.
+      options: [Parked, Driving, Both]

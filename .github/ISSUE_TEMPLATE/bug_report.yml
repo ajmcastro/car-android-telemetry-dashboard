@@ -1,0 +1,30 @@
+name: Something doesn't work
+description: Report a fault in the app
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This page is public. **Leave out your VIN, position, adapter address and licence plate**, also in screenshots.
+        Report security problems privately instead: see SECURITY.md.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Car model and year, or emulator image
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version and flavour (personal or store)
+  - type: dropdown
+    id: state
+    attributes:
+      label: Was the car parked or driving?
+      options: [Parked, Driving, Both, Emulator]

@@ -1,0 +1,26 @@
+# Build
+.gradle/
+.kotlin/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# This machine
+local.properties
+.idea/
+*.iml
+.DS_Store
+.claude/settings.local.json
+
+# Must never be published: signing, credentials, real drives
+*.jks
+*.keystore
+*.p12
+keystore.properties
+google-services.json
+*service-account*.json
+*.gpx
+*.sqlite
+*.db
+*.log
