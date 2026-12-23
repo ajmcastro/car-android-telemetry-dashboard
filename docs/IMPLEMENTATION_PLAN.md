@@ -4,8 +4,8 @@
 weather and short driver alerts while driving, and a full telemetry dashboard while parked. First target: a 2026 Mazda CX-5 with Google
 built-in, installed through Google Play internal testing.
 
-**Status: M1 built and checked on this machine; its CI run is open until the first push.** Milestones start only when the
-owner says so, one at a time, and each ends with something that can be run and reviewed.
+**Status: M1 done, M2 built and waiting for the upload and the car.** Milestones start only when the owner says so, one at a time, and each ends with
+something that can be run and reviewed.
 
 Platform facts were checked on 23 December 2026 ([sources](#11-sources)). Anything not proven on the real car is
 marked **to verify**, with the milestone that settles it. 🚗 marks a check that needs the car. Emulator results never
@@ -393,7 +393,7 @@ they work together.
 | JDK | 25 to build, 17 bytecode | OkHttp | 5.5.1 |
 | `minSdk` / `targetSdk` | 29 / 35 | Coroutines / Serialization | 1.11.0 / 1.13.0 |
 
-`compileSdk` is the lowest level these libraries accept: 35 for M1. It doesn't change runtime behaviour.
+`compileSdk` is the lowest level these libraries accept: 37.1, because of Compose. It doesn't change runtime behaviour.
 
 **The build must not run on JDK 17.** Lint 32.5.3 then fails to resolve Android classes inherited through libraries: it
 reports false errors and misses calls that are too new for `minSdk`. On JDK 25 the same planted mistakes are found.
@@ -427,7 +427,7 @@ On the development Mac: Android Studio, AAOS API 35 images with and without Play
 | Car permissions in [5.1](#51-where-each-signal-comes-from) | Native fallback | Each optional |
 
 Every permission can be refused, and the app keeps working with what is left. Each one enters the manifest together with
-the feature that uses it, so version 0.1.0 has none.
+the feature that uses it. In 0.1.0, `store` has none and `personal` has those of the probe screen.
 
 ### 8.3 Secrets and privacy
 
@@ -443,8 +443,8 @@ the feature that uses it, so version 0.1.0 has none.
 
 | | Milestone | At the end you can | Size | Car |
 |---|---|---|---|---|
-| 🔶 | [M1](#m1--project-setup-and-open-source-baseline) Setup and OSS baseline | Clone, build and launch an empty template app | S | |
-| ⬜ | [M2](#m2--first-contact-with-the-car) First contact with the car | Know what this Mazda allows | S | 🚗 |
+| ✅ | [M1](#m1--project-setup-and-open-source-baseline) Setup and OSS baseline | Clone, build and launch an empty template app | S | |
+| 🔶 | [M2](#m2--first-contact-with-the-car) First contact with the car | Know what this Mazda allows | S | 🚗 |
 | ⬜ | [M3](#m3--domain-and-telemetry) Domain and telemetry | Receive live or simulated signals | L | 🚗 |
 | ⬜ | [M4](#m4--weather-and-insights) Weather and insights | Get correct alerts from telemetry and weather | M | |
 | ⬜ | [M5](#m5--driving-ui) Driving UI | Use the app while driving | M | 🚗 |
@@ -487,8 +487,8 @@ secret or personal data is in the repository.
 - On the API 35 emulator both flavours open, and stay usable with driving simulated.
 - Compose and the other libraries enter the version catalog with the first code that uses them.
 - The screen uses the older header calls: the new `Header` needs Car API 7, and the car's level is read in M2.
-- **Open:** the first run on GitHub, after the first push. Private vulnerability reporting, which `SECURITY.md` points to,
-  must be switched on in the repository settings.
+- All checks pass on GitHub.
+- **Open:** private vulnerability reporting, which `SECURITY.md` points to, must be switched on in the repository settings.
 
 ### M2 — First contact with the car
 
@@ -505,12 +505,20 @@ secret or personal data is in the repository.
 **Key files:** `ui/setup/ProbeActivity.kt`, `data/telemetry/RfcommTransport.kt`, `docs/PLAY_INTERNAL_TESTING.md`
 
 **Verification**
-- Probe works on the emulator, where Bluetooth is reported as missing without a crash.
+- Probe works on the emulator, without an adapter and with permissions refused, without a crash.
 - 🚗 The app installs from Play in the car, and opens while parked.
 - 🚗 The template screen stays usable while driving, checked by a passenger, and the probe screen is blocked.
 - 🚗 Pairing with the MX+ and the answer to `ATI`: works or doesn't, written down.
 
 **Decision:** *go* with the MX+, or choose a fallback from [1.2](#12-the-bluetooth-link-from-the-head-unit-is-unproven).
+
+**State on 23 December 2026**
+- Built: probe screen, read-only adapter commands, Bluetooth link with a time limit, signing, both guides.
+- On the emulator, driving covers the probe screen and ends its Bluetooth search, while the template screen stays usable.
+- Android files the vehicle speed permission under location, so it asks about location. The probe screen explains this.
+- Name: no app called exactly Canopy Drive on Google Play in Portugal or the US; many contain "Canopy". The
+  owner searched TMview for Canopy Drive and found nothing. This is a search, not legal advice.
+- **Open:** Google's identity check, the first upload, and every 🚗 check. No adapter has been tried with this app yet.
 
 ### M3 — Domain and telemetry
 

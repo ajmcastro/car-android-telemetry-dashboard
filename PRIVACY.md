@@ -1,6 +1,11 @@
 # Privacy
 
-**Version 0.1.0 collects, stores and sends nothing.** It asks for no permission, not even internet access.
+**Version 0.1.0 stores and sends nothing.** It has no internet access.
+
+- `store` asks for no permission.
+- `personal` contains **Canopy Check**, a parked screen that shows what the car allows. It asks for Bluetooth and vehicle
+  data, reads them while it is open, and shows them on screen only. Addresses, the odometer value and names of devices
+  that aren't adapters are left out. Android also asks about location, because it counts vehicle speed as location.
 
 Later versions will need some data to work. These are the limits they are built to, and this page is updated with each
 feature:

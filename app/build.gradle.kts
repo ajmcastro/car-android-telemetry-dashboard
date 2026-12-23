@@ -1,13 +1,25 @@
 import com.android.build.api.artifact.SingleArtifact
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+}
+
+// Not in the repository: see docs/PLAY_INTERNAL_TESTING.md. Without it, release builds are unsigned.
+val signing = Properties().apply {
+    providers.fileContents(rootProject.layout.projectDirectory.file("keystore.properties")).asText.orNull
+        ?.let { load(it.reader()) }
 }
 
 android {
     namespace = "io.github.ajmcastro.telemetrydashboard"
-    compileSdk = 35
+    // Asked for by Compose. What the app does at run time follows targetSdk.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
+    useLibrary("android.car", false)
 
     defaultConfig {
         applicationId = "io.github.ajmcastro.telemetrydashboard"
@@ -31,6 +43,16 @@ android {
         }
     }
 
+    if (signing.isNotEmpty()) {
+        val upload = signingConfigs.create("upload") {
+            storeFile = file(signing.getProperty("storeFile"))
+            storePassword = signing.getProperty("storePassword")
+            keyAlias = signing.getProperty("keyAlias")
+            keyPassword = signing.getProperty("storePassword")
+        }
+        buildTypes.getByName("release").signingConfig = upload
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -42,6 +64,11 @@ android {
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
         // API 35 is what Google Play asks of cars. Lint compares with phones.
         disable += "OldTargetApi"
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
     }
 
     testOptions.unitTests.isIncludeAndroidResources = true
@@ -60,6 +87,11 @@ dependencies {
     implementation(libs.car.app.automotive)
     // CarAppActivity extends a class from here, but version 1.8.0 of the library doesn't pass it on.
     implementation(libs.androidx.fragment)
+
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.material3)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.coroutines.android)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

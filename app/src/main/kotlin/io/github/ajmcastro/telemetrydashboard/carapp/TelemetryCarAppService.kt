@@ -27,5 +27,8 @@ class TelemetryCarAppService : CarAppService() {
 }
 
 class TelemetrySession : Session() {
-    override fun onCreateScreen(intent: Intent): Screen = NowScreen(carContext)
+    override fun onCreateScreen(intent: Intent): Screen {
+        CarAppHost.apiLevel = carContext.carAppApiLevel
+        return NowScreen(carContext)
+    }
 }

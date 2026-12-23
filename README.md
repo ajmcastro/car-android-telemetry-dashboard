@@ -4,8 +4,8 @@
 built-in (Android Automotive OS).
 
 > [!NOTE]
-> **Status: early development.** The app builds and opens one screen without data. Nothing below under "What it will do"
-> exists yet. Progress is in the [implementation plan](docs/IMPLEMENTATION_PLAN.md).
+> **Status: early development.** The app opens one driving screen without data, and a parked screen,
+> **Canopy Check**, that shows what your car allows. Nothing below under "What it will do" exists yet. Progress is in the [implementation plan](docs/IMPLEMENTATION_PLAN.md).
 
 > [!IMPORTANT]
 > Canopy Drive is **advisory only**. It doesn't replace your car's instruments or warnings. It will only read from the
@@ -57,7 +57,8 @@ Two flavours exist because Google doesn't allow a weather app to have a rich par
 
 The screen is drawn by Google's Automotive App Host. If the emulator asks for it, it needs to be installed or updated.
 
-In a real car, an app must come from Google Play to be usable while driving.
+In a real car, an app must come from Google Play to be usable while driving. The guides cover the
+[upload](docs/PLAY_INTERNAL_TESTING.md) and the [car test](docs/CAR_TEST.md).
 
 ## Project layout
 

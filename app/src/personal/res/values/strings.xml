@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="probe_name">Canopy Check</string>
+    <string name="probe_intro">Shows what this car allows. Nothing is sent, and the car is only read.</string>
+    <string name="probe_allow">Allow access</string>
+    <string name="probe_allow_hint">Android will also ask about location, because it counts vehicle speed as location. You can refuse anything.</string>
+    <string name="probe_refresh">Read again</string>
+    <string name="probe_close">Close</string>
+    <string name="probe_adapter">OBD adapter</string>
+    <string name="probe_search">Search</string>
+    <string name="probe_searching">Searching…</string>
+    <string name="probe_pair">Pair</string>
+    <string name="probe_test">Test</string>
+    <string name="probe_adapter_hint">Plug in the adapter, switch the ignition on and press the adapter\'s button. Then search.</string>
+</resources>

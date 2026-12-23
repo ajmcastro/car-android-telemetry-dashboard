@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="probe_name">Canopy Teste</string>
+    <string name="probe_intro">Mostra o que este carro permite. Nada é enviado e o carro é apenas lido.</string>
+    <string name="probe_allow">Permitir acesso</string>
+    <string name="probe_allow_hint">O Android também pergunta pela localização, porque trata a velocidade do veículo como localização. Pode recusar o que quiser.</string>
+    <string name="probe_refresh">Ler de novo</string>
+    <string name="probe_close">Fechar</string>
+    <string name="probe_adapter">Adaptador OBD</string>
+    <string name="probe_search">Procurar</string>
+    <string name="probe_searching">A procurar…</string>
+    <string name="probe_pair">Emparelhar</string>
+    <string name="probe_test">Testar</string>
+    <string name="probe_adapter_hint">Ligue o adaptador, ligue a ignição e prima o botão do adaptador. Depois procure.</string>
+</resources>
