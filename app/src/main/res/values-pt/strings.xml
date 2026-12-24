@@ -88,4 +88,19 @@
     <string name="weather_location_off">Localização desligada nas definições do carro</string>
     <string name="setup_limited">Aproximada</string>
     <string name="setup_location_limited">O Android só dá a posição de dez em dez minutos, por isso os avisos sobre o caminho chegam mais tarde. Pode permitir a precisa nas definições do Android.</string>
+    <string name="now_ahead_title">Mais à frente</string>
+    <string name="ahead_title">Em frente · Open-Meteo.com</string>
+    <string name="ahead_minutes">Dentro de cerca de %1$d min</string>
+    <string name="ahead_summary">Dentro de %1$d min: %2$s</string>
+    <string name="ahead_none">Conhecido após alguns minutos de viagem</string>
+    <string name="hours_title">Próximas horas aqui · Open-Meteo.com</string>
+    <string name="forecast_none">Sem previsão</string>
+    <string name="place_home_now">Casa, agora</string>
+    <string name="place_work_now">Trabalho, agora</string>
+    <string name="place_none">Sem previsão. Os lugares guardam-se em Configurar</string>
+    <string name="alert_no">Sem aviso</string>
+    <string name="alert_unknown">Não é possível verificar agora</string>
+    <string name="alert_now">Aqui e agora</string>
+    <string name="alert_in">Dentro de cerca de %1$d min</string>
+    <string name="alert_channel">Avisos de meteorologia e do carro</string>
 </resources>

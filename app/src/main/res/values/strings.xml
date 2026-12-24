@@ -101,4 +101,19 @@
     <string name="weather_location_off">Location is off in the car\'s settings</string>
     <string name="setup_limited">Approximate</string>
     <string name="setup_location_limited">Android then gives the position only every ten minutes, so alerts about the road ahead come later. You can allow the precise one in the Android settings.</string>
+    <string name="now_ahead_title">Ahead</string>
+    <string name="ahead_title">Straight on · Open-Meteo.com</string>
+    <string name="ahead_minutes">In about %1$d min</string>
+    <string name="ahead_summary">In about %1$d min: %2$s</string>
+    <string name="ahead_none">Known after a few minutes of driving</string>
+    <string name="hours_title">Next hours here · Open-Meteo.com</string>
+    <string name="forecast_none">No forecast</string>
+    <string name="place_home_now">Home, now</string>
+    <string name="place_work_now">Work, now</string>
+    <string name="place_none">No forecast. Places are saved in Set up</string>
+    <string name="alert_no">No alert</string>
+    <string name="alert_unknown">Can\'t be checked now</string>
+    <string name="alert_now">Here and now</string>
+    <string name="alert_in">In about %1$d min</string>
+    <string name="alert_channel">Weather and car alerts</string>
 </resources>

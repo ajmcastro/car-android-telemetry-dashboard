@@ -3,6 +3,7 @@ package io.github.ajmcastro.telemetrydashboard.carapp
 import android.content.Context
 import io.github.ajmcastro.telemetrydashboard.R
 import io.github.ajmcastro.telemetrydashboard.domain.weather.Sky
+import io.github.ajmcastro.telemetrydashboard.domain.weather.Slot
 import io.github.ajmcastro.telemetrydashboard.domain.weather.WeatherReport
 import io.github.ajmcastro.telemetrydashboard.domain.weather.WeatherState
 import kotlin.math.roundToInt
@@ -23,12 +24,8 @@ fun weatherLines(context: Context, report: WeatherReport, now: Long): List<Strin
         )
         return listOf(if (report.demo) context.getString(R.string.vehicle_demo, text) else text)
     }
-    val values = listOfNotNull(
-        slot.temperature?.let { context.getString(R.string.unit_temperature, it.roundToInt()) },
-        slot.sky?.let { context.getString(it.label) },
-        slot.gusts?.takeIf { it >= NOTABLE_GUSTS }?.let { context.getString(R.string.weather_gusts, it.roundToInt()) },
-    ).joinToString(" · ")
-    if (report.demo) return listOf(context.getString(R.string.vehicle_demo, values))
+    val values = slotLine(context, slot, report.demo).orEmpty()
+    if (report.demo) return listOf(values)
     val minutes = ((now - fetchedAt) / 60_000).toInt().coerceAtLeast(0)
     val age = when {
         minutes >= 120 -> context.getString(R.string.weather_age_hours, minutes / 60)
@@ -36,6 +33,17 @@ fun weatherLines(context: Context, report: WeatherReport, now: Long): List<Strin
         else -> null
     }
     return listOf(values, listOfNotNull(age, context.getString(R.string.weather_credit)).joinToString(" · "))
+}
+
+/** One stretch of time in one line. Null if nothing is known about it. */
+fun slotLine(context: Context, slot: Slot?, demo: Boolean): String? {
+    if (slot == null) return null
+    val values = listOfNotNull(
+        slot.temperature?.let { context.getString(R.string.unit_temperature, it.roundToInt()) },
+        slot.sky?.let { context.getString(it.label) },
+        slot.gusts?.takeIf { it >= NOTABLE_GUSTS }?.let { context.getString(R.string.weather_gusts, it.roundToInt()) },
+    ).joinToString(" · ").ifEmpty { return null }
+    return if (demo) context.getString(R.string.vehicle_demo, values) else values
 }
 
 private const val NOTABLE_GUSTS = 40.0 // km/h
@@ -55,4 +63,15 @@ private val Sky.label
         Sky.FREEZING_RAIN -> R.string.sky_freezing_rain
         Sky.SNOW -> R.string.sky_snow
         Sky.THUNDERSTORM -> R.string.sky_thunderstorm
+    }
+
+val Sky?.icon
+    get() = when (this) {
+        null -> R.drawable.ic_quiet
+        Sky.CLEAR -> R.drawable.ic_sun
+        Sky.PARTLY_CLOUDY, Sky.CLOUDY -> R.drawable.ic_cloud
+        Sky.FOG -> R.drawable.ic_fog
+        Sky.DRIZZLE, Sky.RAIN, Sky.HEAVY_RAIN -> R.drawable.ic_rain
+        Sky.FREEZING_RAIN, Sky.SNOW -> R.drawable.ic_snow
+        Sky.THUNDERSTORM -> R.drawable.ic_thunder
     }

@@ -11,6 +11,7 @@ import androidx.car.app.validation.HostValidator
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import io.github.ajmcastro.telemetrydashboard.carapp.screens.Live
 import io.github.ajmcastro.telemetrydashboard.carapp.screens.NowScreen
 import io.github.ajmcastro.telemetrydashboard.conditions
 import io.github.ajmcastro.telemetrydashboard.data.telemetry.TelemetryService
@@ -49,6 +50,6 @@ class TelemetrySession : Session() {
             }
         }
         val conditions = carContext.conditions
-        return NowScreen(carContext, snapshots, conditions.weather, conditions.insights)
+        return NowScreen(carContext, Live(snapshots, conditions.weather, conditions.insights))
     }
 }

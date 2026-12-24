@@ -13,6 +13,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import io.github.ajmcastro.telemetrydashboard.R
+import io.github.ajmcastro.telemetrydashboard.carapp.InsightNotifier
 import io.github.ajmcastro.telemetrydashboard.conditions
 import io.github.ajmcastro.telemetrydashboard.domain.model.Signal
 import io.github.ajmcastro.telemetrydashboard.domain.model.TelemetrySnapshot
@@ -44,7 +45,14 @@ class TelemetryService : Service() {
         if (!running) {
             running = true
             // Weather and alerts go on as well.
-            scope.launch { conditions.insights.collect {} }
+            scope.launch {
+                val notifier = InsightNotifier(this@TelemetryService)
+                try {
+                    conditions.insights.collect { notifier.update(it, telemetry.demo.value != null) }
+                } finally {
+                    notifier.clear()
+                }
+            }
             scope.launch {
                 telemetry.snapshots.awaitEnd()
                 stopSelf()

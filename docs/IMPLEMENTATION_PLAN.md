@@ -4,7 +4,7 @@
 weather and short driver alerts while driving, and a full telemetry dashboard while parked. First target: a 2026 Mazda CX-5 with Google
 built-in, installed through Google Play internal testing.
 
-**Status: M1 to M3 done. M4 built and tested on emulators (0.3.0), waiting for a drive.** Milestones start only when the owner says so, one at a time, and each ends
+**Status: M1 to M3 done. M4 built (0.3.0) and M5 begun (0.4.0), both waiting for a drive.** Milestones start only when the owner says so, one at a time, and each ends
 with something that can be run and reviewed.
 
 **Changed after the car test of 24 December 2026:** the Mazda refuses the OBD adapter, so version 1 uses the car's own data.
@@ -459,7 +459,7 @@ those for vehicle data, the service and the forecast; `personal` also has those 
 | ✅ | [M2](#m2--first-contact-with-the-car) First contact with the car | Know what this Mazda allows | S | 🚗 |
 | ✅ | [M3](#m3--domain-and-telemetry) Domain and telemetry | Receive live or simulated signals | M | 🚗 |
 | 🔨 | [M4](#m4--weather-and-insights) Weather and insights | Get correct alerts from vehicle and weather data | M | 🚗 |
-| ⬜ | [M5](#m5--driving-ui) Driving UI | Use the app while driving | M | 🚗 |
+| 🔨 | [M5](#m5--driving-ui) Driving UI | Use the app while driving | M | 🚗 |
 | ⬜ | [M6](#m6--parked-dashboard) Parked dashboard | Explore everything while parked | L | 🚗 |
 | ⬜ | [M7](#m7--trips-and-history) Trips and history | Look back at drives | M | 🚗 |
 | ⬜ | [M8](#m8--hardening-and-play-readiness) Hardening and Play readiness | Depend on it, and share it | M | 🚗 |
@@ -613,7 +613,14 @@ secret or personal data is in the repository.
 - Notifications for imminent alerts.
 - States for loading, offline, no permission and no data.
 
-**Key files:** `carapp/TelemetrySession.kt`, `carapp/screens/*`, `carapp/InsightNotifier.kt`
+**Key files:** `carapp/screens/*`, `carapp/InsightNotifier.kt`
+
+**State on 24 December 2026: first part built as 0.4.0, started before M4's drive so that one trip tests both**
+- Now, Next hours, Ahead and Alerts are lists whose titles never change while they are open. Icons take the host's colour.
+- The service posts a notification for each new alert and removes it when the alert ends. On the emulators (API 33 and 35) it
+  appears behind the bell, not as a pop-up.
+- On both emulators: ten visits to detail screens while driving, the storm demo and its notifications, no crash.
+- **Open:** the hour of driving against the template limit, start and answer times, portrait, pictures by day, and the 🚗 check.
 
 **Verification**
 - Screen tests with `app-testing`, including template refresh and depth limits.

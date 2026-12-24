@@ -15,27 +15,31 @@ fun alertLines(context: Context, insights: Insights): List<String> {
     val others = insights.active.size - 1
     return listOf(
         if (others > 0) context.getString(R.string.alert_more, what, others) else what,
-        context.getString(first.action),
+        context.getString(first.kind.action),
     )
 }
 
 /** At most eight words. */
-private fun Insight.title(context: Context): String {
-    val name = context.getString(
-        when (kind) {
-            InsightKind.ICE -> R.string.alert_ice
-            InsightKind.HEAVY_RAIN -> R.string.alert_rain
-            InsightKind.SNOW -> R.string.alert_snow
-            InsightKind.FOG -> R.string.alert_fog
-            InsightKind.GUSTS -> if (crosswind) R.string.alert_crosswind else R.string.alert_gusts
-            InsightKind.LOW_FUEL -> R.string.alert_fuel
-            InsightKind.DATA_LOST -> R.string.alert_data
-        },
-    )
+fun Insight.title(context: Context): String {
+    val name = context.getString(if (crosswind) R.string.alert_crosswind else kind.label)
     return if (minutes > 0) context.getString(R.string.alert_ahead, name, minutes) else name
 }
 
-private fun Insight.measured(context: Context): String? = value?.let {
+fun Insight.whenAhead(context: Context): String =
+    if (minutes > 0) context.getString(R.string.alert_in, minutes) else context.getString(R.string.alert_now)
+
+val InsightKind.label
+    get() = when (this) {
+        InsightKind.ICE -> R.string.alert_ice
+        InsightKind.HEAVY_RAIN -> R.string.alert_rain
+        InsightKind.SNOW -> R.string.alert_snow
+        InsightKind.FOG -> R.string.alert_fog
+        InsightKind.GUSTS -> R.string.alert_gusts
+        InsightKind.LOW_FUEL -> R.string.alert_fuel
+        InsightKind.DATA_LOST -> R.string.alert_data
+    }
+
+fun Insight.measured(context: Context): String? = value?.let {
     when (kind) {
         InsightKind.ICE -> context.getString(R.string.unit_temperature, it.roundToInt())
         InsightKind.HEAVY_RAIN -> context.getString(R.string.unit_rain, it.roundToInt())
@@ -47,8 +51,8 @@ private fun Insight.measured(context: Context): String? = value?.let {
     }
 }
 
-private val Insight.action
-    get() = when (kind) {
+val InsightKind.action
+    get() = when (this) {
         InsightKind.ICE -> R.string.alert_ice_action
         InsightKind.HEAVY_RAIN -> R.string.alert_rain_action
         InsightKind.SNOW -> R.string.alert_snow_action

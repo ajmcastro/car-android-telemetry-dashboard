@@ -75,6 +75,18 @@ everything on the screen.
 | 21 | Parked: compare "Range" with the instrument panel **at the same moment** | Settles the open question above | |
 | 22 | Optional: choose **Demo: storm ahead** and drive or wait three minutes | "Heavy rain in about 30 min" or less. Then choose **My car** again | |
 
+### Driving screens (0.4.0)
+
+A first part of M5. Everything on the screen is for **the passenger**.
+
+| # | Do | Expected | Result |
+|---|---|---|---|
+| 23 | While driving, open **Weather**, **Ahead** and **Alerts** and go back, at least six times in all | The app stays open and answers within two seconds | |
+| 24 | After ten minutes at a steady pace, look at **Ahead** | Weather for 10, 20 and 30 minutes. Note whether it was true when you got there | |
+| 25 | Leave **Next hours** open for a few minutes | Nothing jumps, no message from the car | |
+| 26 | Keep the map in front. If an alert comes, look at the bell | A notification with the alert. Note whether it also pops up or makes a sound | |
+| 27 | Judge the text from the passenger's seat, by day and by night | Readable at a glance | |
+
 Before you publish a photo of the weather, remember that it hints at where you are.
 
 ## Report

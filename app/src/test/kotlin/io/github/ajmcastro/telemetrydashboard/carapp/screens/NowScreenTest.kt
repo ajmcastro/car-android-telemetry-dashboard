@@ -1,6 +1,5 @@
 package io.github.ajmcastro.telemetrydashboard.carapp.screens
 
-import androidx.car.app.model.PaneTemplate
 import androidx.car.app.testing.TestCarContext
 import io.github.ajmcastro.telemetrydashboard.domain.insights.Insight
 import io.github.ajmcastro.telemetrydashboard.domain.insights.InsightKind
@@ -38,8 +37,8 @@ class NowScreenTest {
         car: TelemetrySnapshot = TelemetrySnapshot(), weather: WeatherReport = WeatherReport(), found: Insights = Insights(),
     ): Map<String, List<String>> {
         val context = TestCarContext.createCarContext(RuntimeEnvironment.getApplication())
-        val screen = NowScreen(context, MutableStateFlow(car), MutableStateFlow(weather), MutableStateFlow(found)) { now }
-        return (screen.onGetTemplate() as PaneTemplate).pane.rows.associate { row -> row.title.toString() to row.texts.map { it.toString() } }
+        val screen = NowScreen(context, Live(MutableStateFlow(car), MutableStateFlow(weather), MutableStateFlow(found)) { now })
+        return screen.onGetTemplate().rows()
     }
 
     private fun vehicle(car: TelemetrySnapshot) = rows(car).getValue("Vehicle").single()
@@ -112,7 +111,7 @@ class NowScreenTest {
     fun `every alert has short words in both languages`() {
         for (kind in InsightKind.entries) for (language in listOf("en", "pt-rPT")) {
             RuntimeEnvironment.setQualifiers(language)
-            val lines = rows(found = Insights(listOf(Insight(kind, 5.0, 20, crosswind = true)))).values.elementAt(1)
+            val lines = rows(found = Insights(listOf(Insight(kind, 5.0, 20, crosswind = true)))).values.elementAt(2)
             assertEquals(2, lines.size)
             val title = lines.first().substringBefore(" · ")
             assertTrue(title, title.split(" ").size <= 8)
@@ -130,6 +129,7 @@ class NowScreenTest {
     fun `speaks Portuguese`() = assertEquals(
         mapOf(
             "Meteorologia" to listOf("12 °C · Chuva · Rajadas 45 km/h", "Há 30 min · Weather data by Open-Meteo.com"),
+            "Mais à frente" to listOf("Conhecido após alguns minutos de viagem"),
             "Avisos" to listOf("Vento lateral forte dentro de 10 min · 70 km/h", "Mantenha as duas mãos no volante"),
             "Veículo" to listOf("88 km/h · Exterior 18 °C · Combustível 17 L · Autonomia 180 km"),
         ),
