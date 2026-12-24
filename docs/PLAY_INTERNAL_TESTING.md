@@ -70,8 +70,8 @@ From 0.2.0 the app keeps reading the car while another app is in front, so Play 
 **Monitor and improve > App content**. Suggested answers:
 
 - Type: **Location**. If none of the listed uses fits, choose the free text.
-- Use: *"Shows the driver live vehicle data (speed, outside temperature, fuel, range) and goes on while the navigation app is
-  in front. The user starts it by opening the app, sees a notification and can stop it there. It ends by itself after the
+- Use: *"Shows the driver live vehicle data (speed, outside temperature, fuel, range), the weather at the car's position and on
+  the way, and alerts such as possible ice. It goes on while the navigation app is in front. The user starts it by opening the app, sees a notification and can stop it there. It ends by itself after the
   ignition is switched off."*
 - If a video is required: a screen recording of the emulator is enough to show opening the app, the notification and Stop.
 

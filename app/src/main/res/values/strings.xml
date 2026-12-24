@@ -4,7 +4,6 @@
     <string name="launcher_name" translatable="false">Canopy</string>
 
     <string name="now_weather_title">Weather</string>
-    <string name="now_weather_none">No forecast yet</string>
     <string name="now_vehicle_title">Vehicle</string>
 
     <string name="vehicle_speed" translatable="false">%1$d km/h</string>
@@ -18,15 +17,13 @@
     <string name="vehicle_demo" translatable="false">DEMO · %1$s</string>
     <string name="setup_open">Set up</string>
     <string name="setup_title">Canopy setup</string>
-    <string name="setup_intro">Choose what Canopy may read. The car is only read, never changed, and nothing leaves it.</string>
+    <string name="setup_intro">Choose what Canopy may read. The car is only read, never changed. Its values stay here.</string>
     <string name="setup_access">Access</string>
     <string name="setup_allow">Allow access</string>
     <string name="setup_settings">Open Android settings</string>
     <string name="setup_speed">Speed</string>
     <string name="setup_speed_hint">Android asks about location, because it counts speed as location.</string>
     <string name="setup_fuel">Fuel and range</string>
-    <string name="setup_background">Go on behind other apps</string>
-    <string name="setup_background_hint">Android ties this to the approximate location.</string>
     <string name="setup_notification">Notification while listening</string>
     <string name="setup_yes">Allowed</string>
     <string name="setup_no">Not allowed</string>
@@ -44,4 +41,64 @@
     <string name="service_title">Canopy is reading the car</string>
     <string name="service_text">It stops by itself after the drive</string>
     <string name="service_stop">Stop</string>
+    <string name="now_alerts_title">Alerts</string>
+    <string name="sky_clear">Clear</string>
+    <string name="sky_partly_cloudy">Partly cloudy</string>
+    <string name="sky_cloudy">Cloudy</string>
+    <string name="sky_fog">Fog</string>
+    <string name="sky_drizzle">Drizzle</string>
+    <string name="sky_rain">Rain</string>
+    <string name="sky_heavy_rain">Heavy rain</string>
+    <string name="sky_freezing_rain">Freezing rain</string>
+    <string name="sky_snow">Snow</string>
+    <string name="sky_thunderstorm">Thunderstorm</string>
+    <string name="weather_gusts">Gusts %1$d km/h</string>
+    <string name="weather_credit" translatable="false">Weather data by Open-Meteo.com</string>
+    <string name="weather_age_minutes">%1$d min old</string>
+    <string name="weather_age_hours">%1$d h old</string>
+    <string name="weather_loading">Getting the forecast…</string>
+    <string name="weather_no_position">Waiting for the position</string>
+    <string name="weather_not_allowed">Location access needed. Park and open Set up</string>
+    <string name="weather_offline">No connection to the weather service</string>
+    <string name="alert_ice">Possible ice</string>
+    <string name="alert_ice_action">Slow down and brake gently</string>
+    <string name="alert_rain">Heavy rain</string>
+    <string name="alert_rain_action">Leave more distance</string>
+    <string name="alert_snow">Snow</string>
+    <string name="alert_snow_action">Slow down and leave more distance</string>
+    <string name="alert_fog">Fog</string>
+    <string name="alert_fog_action">Slow down and check your lights</string>
+    <string name="alert_gusts">Strong gusts</string>
+    <string name="alert_crosswind">Strong crosswind</string>
+    <string name="alert_gusts_action">Keep both hands on the wheel</string>
+    <string name="alert_fuel">Low fuel</string>
+    <string name="alert_fuel_action">Plan a fuel stop</string>
+    <string name="alert_data">Car data interrupted</string>
+    <string name="alert_data_action">Rely on the car\'s own dials</string>
+    <string name="alert_ahead">%1$s in about %2$d min</string>
+    <string name="alert_none">No alerts</string>
+    <string name="alert_unchecked">No alerts, but some data is missing</string>
+    <string name="alert_more" translatable="false">%1$s (+%2$d)</string>
+    <string name="unit_temperature" translatable="false">%1$d °C</string>
+    <string name="unit_rain" translatable="false">%1$d mm/h</string>
+    <string name="unit_snow" translatable="false">%1$.1f cm/h</string>
+    <string name="unit_gusts" translatable="false">%1$d km/h</string>
+    <string name="unit_visibility" translatable="false">%1$d m</string>
+    <string name="unit_percent" translatable="false">%1$d %%</string>
+    <string name="setup_location">Location</string>
+    <string name="setup_location_hint">For the forecast. Only a position rounded to about 1 km goes to the weather service.</string>
+    <string name="setup_location_hint_background">For the forecast, rounded to about 1 km before it is sent. Android also needs it so that Canopy goes on behind other apps.</string>
+    <string name="setup_places">Places</string>
+    <string name="setup_places_hint">Canopy also gets the forecast for these. They stay in the car, rounded to about 1 km.</string>
+    <string name="setup_places_waiting">The position isn\'t known yet.</string>
+    <string name="setup_places_demo">Not available in a demo.</string>
+    <string name="place_home">Home</string>
+    <string name="place_work">Work</string>
+    <string name="place_empty">Not saved</string>
+    <string name="place_save">Save where I am</string>
+    <string name="place_remove">Remove</string>
+    <string name="setup_demo_storm">Demo: storm ahead</string>
+    <string name="weather_location_off">Location is off in the car\'s settings</string>
+    <string name="setup_limited">Approximate</string>
+    <string name="setup_location_limited">Android then gives the position only every ten minutes, so alerts about the road ahead come later. You can allow the precise one in the Android settings.</string>
 </resources>

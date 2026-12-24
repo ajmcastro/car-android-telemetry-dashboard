@@ -4,8 +4,8 @@
 built-in (Android Automotive OS).
 
 > [!NOTE]
-> **Status: early development.** The driving screen shows live vehicle data, or a simulated drive. Weather, alerts, the parked
-> dashboard and trips don't exist yet. **Canopy Check**, a parked screen, shows what your car allows. Progress is in the
+> **Status: early development.** The driving screen shows the weather, the most important alert and live vehicle
+> data, or a simulated drive. The other driving screens, the parked dashboard and trips don't exist yet. **Canopy Check**, a parked screen, shows what your car allows. Progress is in the
 > [implementation plan](docs/IMPLEMENTATION_PLAN.md).
 
 > [!IMPORTANT]
@@ -21,7 +21,7 @@ built-in (Android Automotive OS).
 | **Smart alerts** | Possible ice, heavy rain or snow ahead, strong gusts, fog, low fuel |
 | **Vehicle data** | Speed, gear, outside temperature, fuel and range, from the car itself. No extra hardware |
 | **No car needed** | A simulated car runs the app on the emulator |
-| **Private** | No account, no analytics, no server of ours. See [PRIVACY.md](PRIVACY.md) |
+| **Private** | No account, no analytics, no server of ours. Only a rounded position goes to the weather service. See [PRIVACY.md](PRIVACY.md) |
 
 The first target is the 2026 Mazda CX-5. Its head unit refused an OBD Bluetooth adapter, so engine data
 is [planned for later](docs/IMPLEMENTATION_PLAN.md#m9--obd-adapter-later).
@@ -56,7 +56,8 @@ Two flavours exist because Google doesn't allow a weather app to have a rich par
 ```
 
 3. Open **Canopy** from the app grid. **Set up** asks for access to vehicle data and offers simulated drives, which need
-   no vehicle data at all.
+   no vehicle data at all. For the forecast, location has to be on in the emulator's settings, with a position from its
+   extended controls.
 
 The screen is drawn by Google's Automotive App Host. If the emulator asks for it, it needs to be installed or updated.
 
@@ -67,7 +68,7 @@ In a real car, an app must come from Google Play to be usable while driving. The
 
 | Path | Content |
 |---|---|
-| `core/` | Pure Kotlin: signals, OBD, alert rules. No Android, so it is tested in seconds |
+| `core/` | Pure Kotlin: signals, weather, alert rules, OBD. No Android, so it is tested in seconds |
 | `app/` | The Android Automotive app |
 | `buildSrc/` | A check of driver distraction rules in every manifest that is built |
 | `docs/` | Plan and guides |
@@ -78,7 +79,7 @@ Ideas and reports from other cars are welcome. See [CONTRIBUTING.md](CONTRIBUTIN
 
 ## Licence
 
-[MIT](LICENSE). Weather data will come from [Open-Meteo](https://open-meteo.com/) under CC BY 4.0. Its free service is
-for non-commercial use.
+[MIT](LICENSE). [Weather data by Open-Meteo.com](https://open-meteo.com/) under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with rates per hour calculated from its amounts. Its free service is for non-commercial use.
 
 Not affiliated with Mazda, Google, OBD Solutions or Open-Meteo. Names are trademarks of their owners.

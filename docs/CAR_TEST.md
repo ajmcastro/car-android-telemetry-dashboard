@@ -61,6 +61,22 @@ The check for M3. It needs a drive of about 30 minutes, with **a passenger** who
   15 °C. The photos carry no time, so they may be from different moments, or the panel may calculate differently.
 - Not covered: motorway speed. The drive stayed below 55 km/h.
 
+## Weather and alerts (0.3.0)
+
+The check for M4. Any drive of 20 minutes or more will do, best one that leaves the town, with **a passenger** who does
+everything on the screen.
+
+| # | Do | Expected | Result |
+|---|---|---|---|
+| 17 | Parked: open **Canopy**, tap **Set up**. If "Location" isn't "Allowed", tap **Allow access** | "Allowed". "Approximate" works too, with later alerts | |
+| 18 | Look at "Weather" | Temperature and sky that fit, and "Weather data by Open-Meteo.com", within about a minute under open sky | |
+| 19 | Drive at least 15 km away, then look again | The weather of the new place, without an age beside it | |
+| 20 | Look at "Alerts" during the drive | "No alerts" in calm weather. If an alert appears: photograph it, and note whether it was true | |
+| 21 | Parked: compare "Range" with the instrument panel **at the same moment** | Settles the open question above | |
+| 22 | Optional: choose **Demo: storm ahead** and drive or wait three minutes | "Heavy rain in about 30 min" or less. Then choose **My car** again | |
+
+Before you publish a photo of the weather, remember that it hints at where you are.
+
 ## Report
 
 The report leaves out Bluetooth addresses, the odometer value and names of devices that aren't adapters. Still, look at a

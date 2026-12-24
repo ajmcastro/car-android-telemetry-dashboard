@@ -13,14 +13,18 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.ajmcastro.telemetrydashboard.R
+import io.github.ajmcastro.telemetrydashboard.carapp.alertLines
 import io.github.ajmcastro.telemetrydashboard.carapp.vehicleLine
+import io.github.ajmcastro.telemetrydashboard.carapp.weatherLines
+import io.github.ajmcastro.telemetrydashboard.domain.insights.Insights
 import io.github.ajmcastro.telemetrydashboard.domain.model.TelemetrySnapshot
+import io.github.ajmcastro.telemetrydashboard.domain.weather.WeatherReport
 import io.github.ajmcastro.telemetrydashboard.ui.setup.SetupActivity
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 
 /**
@@ -29,15 +33,26 @@ import kotlinx.coroutines.launch
  * Row titles never change; values go in the second line. The host counts an update with other titles as a new
  * template and closes the app after five.
  */
-class NowScreen(carContext: CarContext, private val snapshots: StateFlow<TelemetrySnapshot>) : Screen(carContext) {
-    private var vehicle = vehicleLine(carContext, snapshots.value)
+class NowScreen(
+    carContext: CarContext,
+    private val snapshots: StateFlow<TelemetrySnapshot>,
+    private val weather: StateFlow<WeatherReport>,
+    private val insights: StateFlow<Insights>,
+    private val clock: () -> Long = System::currentTimeMillis,
+) : Screen(carContext) {
+    /** The lines under each title. The host allows two. */
+    private data class Lines(val weather: List<String>, val alerts: List<String>, val vehicle: List<String>)
+
+    private var lines = lines(snapshots.value, weather.value, insights.value)
 
     init {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                snapshots.map { vehicleLine(carContext, it) }.distinctUntilChanged().conflate().collect {
-                    if (it != vehicle) {
-                        vehicle = it
+                // The time passes for a forecast, even when nothing new arrives.
+                val minutes = flow { while (true) { emit(Unit); delay(CLOCK) } }
+                combine(snapshots, weather, insights, minutes) { car, sky, found, _ -> lines(car, sky, found) }.conflate().collect {
+                    if (it != lines) {
+                        lines = it
                         invalidate()
                         delay(PACE)
                     }
@@ -50,8 +65,9 @@ class NowScreen(carContext: CarContext, private val snapshots: StateFlow<Telemet
     @Suppress("DEPRECATION")
     override fun onGetTemplate(): Template {
         val pane = Pane.Builder()
-            .addRow(row(carContext.getString(R.string.now_weather_title), carContext.getString(R.string.now_weather_none)))
-            .addRow(row(carContext.getString(R.string.now_vehicle_title), vehicle))
+            .addRow(row(R.string.now_weather_title, lines.weather))
+            .addRow(row(R.string.now_alerts_title, lines.alerts))
+            .addRow(row(R.string.now_vehicle_title, lines.vehicle))
             .addAction(
                 Action.Builder()
                     .setTitle(carContext.getString(R.string.setup_open))
@@ -70,10 +86,16 @@ class NowScreen(carContext: CarContext, private val snapshots: StateFlow<Telemet
         it.startActivity(Intent(it, SetupActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
-    private fun row(title: String, value: String): Row = Row.Builder().setTitle(title).addText(value).build()
+    private fun lines(car: TelemetrySnapshot, sky: WeatherReport, found: Insights) = Lines(
+        weatherLines(carContext, sky, clock()), alertLines(carContext, found), listOf(vehicleLine(carContext, car)),
+    )
+
+    private fun row(title: Int, lines: List<String>): Row =
+        Row.Builder().setTitle(carContext.getString(title)).apply { lines.forEach { addText(it) } }.build()
 
     private companion object {
         /** Fewest milliseconds between two updates. */
         const val PACE = 1_000L
+        const val CLOCK = 15_000L
     }
 }

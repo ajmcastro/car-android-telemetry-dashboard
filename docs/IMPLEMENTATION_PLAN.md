@@ -4,7 +4,7 @@
 weather and short driver alerts while driving, and a full telemetry dashboard while parked. First target: a 2026 Mazda CX-5 with Google
 built-in, installed through Google Play internal testing.
 
-**Status: M1 to M3 done, M4 not started.** Milestones start only when the owner says so, one at a time, and each ends
+**Status: M1 to M3 done. M4 built and tested on emulators (0.3.0), waiting for a drive.** Milestones start only when the owner says so, one at a time, and each ends
 with something that can be run and reviewed.
 
 **Changed after the car test of 24 December 2026:** the Mazda refuses the OBD adapter, so version 1 uses the car's own data.
@@ -195,15 +195,17 @@ Two Gradle modules. The split makes the compiler enforce that the logic has no A
 ```
 core/                              pure Kotlin/JVM
   domain/                          TelemetryHub, CarValue (units of the car)
-  domain/model/                    Signal, Reading, TelemetrySnapshot, Weather, Insight
-  domain/repository/               TelemetryRepository, TelemetrySource, WeatherRepository, LocationSource
+  domain/model/                    Signal, Reading, TelemetrySnapshot
+  domain/repository/               TelemetryRepository, TelemetrySource
+  domain/weather/                  WeatherRepository, Forecast, Position, Track (course and speed)
   domain/insights/                 DriverInsightsEngine, rules, thresholds
+  data/                            OpenMeteoService
   obd/                             AdapterCommand, ObdTransport (the rest in M9)
   probe/                           report of the probe screen
-  simulator/                       SimulatedCar, MockTelemetrySource
+  simulator/                       SimulatedCar, SimulatedWeather, MockTelemetrySource
 app/                               Android Automotive application
   src/main/     data/telemetry/    Telemetry, CarPropertyTelemetrySource, TelemetryService
-                data/weather/      OpenMeteoWeatherRepository
+                data/weather/      Conditions: weather, alerts and saved places for all screens
                 data/location/     vehicle position
                 data/history/      Room database, TripRecorder
                 carapp/            CarAppService, Session, screens
@@ -288,9 +290,20 @@ A value counts as old when the car no longer confirms it: speed after 3 s, the r
 
 - **Open-Meteo**, without a key. Free use is limited to non-commercial purposes and under 10,000 calls a day, and its data
   needs attribution, shown in the app and README. An app with ads or payments would need another arrangement.
-- Refreshed every 15 minutes or 10 km, whichever comes first, with backoff on failure.
-- The last forecast is kept and shown with its age when offline.
-- **Privacy:** coordinates are rounded to about 1 km before they are sent. Nothing else is sent.
+- Refreshed every 15 minutes, or as soon as a point that matters lies 10 km from the last ones: here, on the way, or a saved
+  place. Never more often than every two minutes. After a failure it waits 30 s, then twice as long each time, up to 15
+  minutes.
+- One request brings two hours in quarters and twelve hours, for up to six points. Rain, snow, gusts and the weather code
+  describe the time **before** their stamp, so they are moved to the interval where they belong.
+- **Points ahead** lie 10, 20 and 30 minutes down a straight line, from the course and speed of the last four minutes. Standing
+  still, there are none. The road may bend: this is a guess, and the alert says "about".
+- The last forecast is kept for twelve hours and shown with its age when offline. Alerts trust it for one hour. More than 25 km
+  away from where it was made for, it isn't shown.
+- **Location:** precise is asked for, approximate is enough. With approximate, Android blurs the position by about 2 km and gives
+  it every ten minutes (measured on Android 13), so alerts about the road ahead come later. In a simulated drive at 100 km/h the app
+  still found the right place, and 105 km/h.
+- **Privacy:** coordinates are rounded to about 1 km before they are sent or stored. Nothing else about the user is sent. Open-Meteo
+  says it keeps server logs, which may contain coordinates, for up to 90 days.
 
 ### 6.2 `DriverInsightsEngine`
 
@@ -301,17 +314,21 @@ Starting thresholds, **to be tuned with real drives in M8**:
 
 | Insight | Condition | Holds | Level |
 |---|---|---|---|
-| Possible ice | Outside ≤ 3 °C with rain, snow, or high humidity near dew point | 30 s | Caution |
-| Heavy rain or snow ahead | Forecast at projected points in the next 30 min | – | Caution |
-| Strong gusts | Gusts ≥ 60 km/h, stronger wording across the heading | – | Caution |
-| Fog | Visibility < 1 km | – | Caution |
+| Possible ice | Outside ≤ 3 °C with rain, snow, or humidity ≥ 90 % within 1 °C of the dew point. Freezing rain, here or ahead, at any temperature | 30 s | Caution |
+| Heavy rain, or snow | Rain ≥ 7.6 mm/h or fresh snow ≥ 0.5 cm/h, here or in the next 30 min | – | Caution |
+| Strong gusts | Gusts ≥ 60 km/h, here or ahead. "Strong crosswind" within about 45° of straight across | – | Caution |
+| Fog | Visibility < 1 km, here or ahead. Where it isn't forecast, the weather code for fog | – | Caution |
 | Low fuel | Level ≤ 10 % | 60 s | Advisory |
 | Data lost | Telemetry silent | 15 s | Advisory |
+
+An alert ends at a second threshold (for example 4 °C, 50 km/h or 13 % fuel) and then stays quiet for five minutes. A gap of up to
+a minute in the data doesn't end it.
 
 Points that need care:
 
 - The rules about engine and battery need an adapter and wait in [M9](#m9--obd-adapter-later).
-- A stale or missing input **never raises an alert**, and never counts as "all fine" either.
+- A stale or missing input **never raises an alert**, and never counts as "all fine" either: the screen then says
+  "No alerts, but some data is missing".
 - Wording is cautious: "possible ice", not "ice". The app advises; it doesn't replace the car's warnings.
 
 ---
@@ -383,7 +400,7 @@ they work together.
 | Android Gradle Plugin | 9.5.3 | Car App Library | 1.8.0 (not the 1.9 alpha) |
 | Gradle wrapper | 9.9.4 | Compose BOM | 2026.12.00 |
 | Kotlin | 2.5.0 | Room | 2.8.5 |
-| JDK | 25 to build, 17 bytecode | OkHttp | 5.5.1 |
+| JDK | 25 to build, 17 bytecode | HTTP | Built into Android |
 | `minSdk` / `targetSdk` | 29 / 35 | Coroutines / Serialization | 1.11.0 / 1.13.0 |
 
 `compileSdk` is the lowest level these libraries accept: 37.1, because of Compose. It doesn't change runtime behaviour.
@@ -415,14 +432,14 @@ image older than API 33.
 | `BLUETOOTH_SCAN` | Finding the adapter | API 31+, `neverForLocation` |
 | `BLUETOOTH`, `BLUETOOTH_ADMIN` | The same on API 29–30 | `maxSdkVersion=30` |
 | `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` | Weather here and ahead; on Android 14 and newer also the service below | Works with coarse only. No background location |
-| `INTERNET`, `ACCESS_NETWORK_STATE` | Forecast | |
+| `INTERNET` | Forecast | `personal` also has `ACCESS_NETWORK_STATE`, for the probe screen |
 | `FOREGROUND_SERVICE` and its `LOCATION` type | Listening with another app in front | Declared in Play Console |
 | `POST_NOTIFICATIONS` | The notice of that service, imminent alerts | API 33+; optional |
 | Car permissions in [5.1](#51-where-each-signal-comes-from) | Vehicle data | Each optional |
 
 Every permission can be refused, and the app keeps working with what is left. Each one enters the manifest together with
-the feature that uses it. In 0.2, both flavours have
-those for vehicle data and the service; `personal` also has those of the probe screen.
+the feature that uses it. In 0.3, both flavours have
+those for vehicle data, the service and the forecast; `personal` also has those of the probe screen.
 
 ### 8.3 Secrets and privacy
 
@@ -441,7 +458,7 @@ those for vehicle data and the service; `personal` also has those of the probe s
 | ✅ | [M1](#m1--project-setup-and-open-source-baseline) Setup and OSS baseline | Clone, build and launch an empty template app | S | |
 | ✅ | [M2](#m2--first-contact-with-the-car) First contact with the car | Know what this Mazda allows | S | 🚗 |
 | ✅ | [M3](#m3--domain-and-telemetry) Domain and telemetry | Receive live or simulated signals | M | 🚗 |
-| ⬜ | [M4](#m4--weather-and-insights) Weather and insights | Get correct alerts from vehicle and weather data | M | |
+| 🔨 | [M4](#m4--weather-and-insights) Weather and insights | Get correct alerts from vehicle and weather data | M | 🚗 |
 | ⬜ | [M5](#m5--driving-ui) Driving UI | Use the app while driving | M | 🚗 |
 | ⬜ | [M6](#m6--parked-dashboard) Parked dashboard | Explore everything while parked | L | 🚗 |
 | ⬜ | [M7](#m7--trips-and-history) Trips and history | Look back at drives | M | 🚗 |
@@ -568,14 +585,26 @@ secret or personal data is in the repository.
 - Points ahead from position and heading; saved places.
 - `DriverInsightsEngine` with the rules in [6.2](#62-driverinsightsengine), in English and Portuguese.
 
-**Key files:** `core/domain/repository/WeatherRepository.kt`, `core/domain/insights/*`,
-`app/data/weather/OpenMeteoWeatherRepository.kt`, `app/data/location/*`
+**Key files:** `core/domain/weather/*`, `core/domain/insights/*`, `core/data/OpenMeteoService.kt`,
+`app/data/weather/Conditions.kt`, `app/data/location/CarLocation.kt`
 
 **Verification**
 - Every rule has a test where it fires, one where it must not, and one with stale input.
 - Weather tests run against recorded answers and a local mock server, never the live service.
 - Replaying the normal simulated drive raises no caution or warning.
 - With the network off, the last forecast appears with its age.
+- 🚗 On the next drive, the weather line fits the place and the sky, also away from where the drive began.
+
+**State on 24 December 2026: built as 0.3.0, the drive is open**
+- Every rule has the three tests. The weather client is tested against a recorded answer of Open-Meteo on a server inside the
+  test. An hour of the normal simulated drive raises nothing, with every rule able to check.
+- On emulators with API 33 and 35: live forecast, points ahead while moving, recovery after a lost network, the forecast with its
+  age after a restart without network, a saved place, location switched off and on, and the demos for frost, low fuel and a storm ahead.
+- `NowScreen` got an "Alerts" line, so that alerts can be judged on the next drive. M5 designs the real screens.
+- No HTTP library: Android's own is enough for one request. The client lives in `core`, so its tests need no Android.
+- Saved places are Home and Work, set in the setup screen with "Save where I am". Nothing has to be typed. Their forecast is
+  fetched; M5 and M6 show it.
+- Not tested: portrait, Android older than 13.
 
 ### M5 — Driving UI
 

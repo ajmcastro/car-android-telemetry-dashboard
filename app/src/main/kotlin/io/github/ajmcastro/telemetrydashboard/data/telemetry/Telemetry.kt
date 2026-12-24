@@ -21,9 +21,11 @@ import kotlinx.coroutines.flow.update
 /** The one stream of vehicle data that all screens and the service share. Connected only while somebody looks. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class Telemetry(context: Context, scope: CoroutineScope) {
-    private data class Choice(val demo: Scenario? = null, val attempt: Int = 0)
+    /** Where the data comes from. Another attempt makes every source start afresh. */
+    data class Choice(val demo: Scenario? = null, val attempt: Int = 0)
 
-    private val choice = MutableStateFlow(Choice())
+    private val _choice = MutableStateFlow(Choice())
+    val choice: StateFlow<Choice> = _choice
 
     /** Null for the real car. Forgotten when the app ends, so that it never starts with invented values. */
     val demo: StateFlow<Scenario?> = choice.map { it.demo }.stateIn(scope, SharingStarted.Eagerly, null)
@@ -40,8 +42,8 @@ class Telemetry(context: Context, scope: CoroutineScope) {
     }.onEach { if (!it.demo && it.drive != null) lastDrive = it.drive }
         .stateIn(scope, SharingStarted.WhileSubscribed(5_000), TelemetrySnapshot())
 
-    fun show(demo: Scenario?) = choice.update { it.copy(demo = demo) }
+    fun show(demo: Scenario?) = _choice.update { it.copy(demo = demo) }
 
     /** After the user allowed something. */
-    fun reconnect() = choice.update { it.copy(attempt = it.attempt + 1) }
+    fun reconnect() = _choice.update { it.copy(attempt = it.attempt + 1) }
 }

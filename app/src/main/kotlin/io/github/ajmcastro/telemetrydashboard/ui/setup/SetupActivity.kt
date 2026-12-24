@@ -16,7 +16,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.ajmcastro.telemetrydashboard.R
+import io.github.ajmcastro.telemetrydashboard.carapp.alertLines
 import io.github.ajmcastro.telemetrydashboard.carapp.vehicleLine
+import io.github.ajmcastro.telemetrydashboard.carapp.weatherLines
+import io.github.ajmcastro.telemetrydashboard.conditions
 import io.github.ajmcastro.telemetrydashboard.data.telemetry.CarPropertyTelemetrySource
 import io.github.ajmcastro.telemetrydashboard.telemetry
 import io.github.ajmcastro.telemetrydashboard.ui.theme.CanopyTheme
@@ -27,7 +30,7 @@ class SetupActivity : ComponentActivity() {
     private var refused by mutableStateOf(false)
 
     private val ask = registerForActivityResult(RequestMultiplePermissions()) { answers ->
-        refused = answers.any { (permission, granted) -> !granted && !shouldShowRequestPermissionRationale(permission) }
+        refused = answers.any { (permission, granted) -> !granted && permission != Manifest.permission.ACCESS_FINE_LOCATION && !shouldShowRequestPermissionRationale(permission) }
         refresh()
     }
 
@@ -37,12 +40,22 @@ class SetupActivity : ComponentActivity() {
         setContent {
             val now by telemetry.snapshots.collectAsStateWithLifecycle()
             val demo by telemetry.demo.collectAsStateWithLifecycle()
+            val weather by conditions.weather.collectAsStateWithLifecycle()
+            val insights by conditions.insights.collectAsStateWithLifecycle()
+            val position by conditions.position.collectAsStateWithLifecycle()
+            val places by conditions.places.collectAsStateWithLifecycle()
             CanopyTheme {
                 SetupScreen(
-                    state = SetupState(access, refused, demo, vehicleLine(this, now)),
-                    onAllow = { ask.launch(access.filter { !it.granted }.map { it.permission }.toTypedArray()) },
+                    state = SetupState(
+                        access, refused, demo,
+                        now = weatherLines(this, weather, System.currentTimeMillis()) + alertLines(this, insights) + vehicleLine(this, now),
+                        places = places.keys, positionKnown = position != null,
+                    ),
+                    onAllow = { ask.launch(access.filter { !it.granted }.flatMap { listOfNotNull(it.permission, it.better) }.toTypedArray()) },
                     onSettings = ::openSettings,
                     onSource = telemetry::show,
+                    onSave = conditions::save,
+                    onRemove = conditions::remove,
                     onClose = ::finish,
                 )
             }
@@ -59,13 +72,20 @@ class SetupActivity : ComponentActivity() {
         access = listOfNotNull(
             Access(R.string.setup_speed, R.string.setup_speed_hint, CarPropertyTelemetrySource.SPEED),
             Access(R.string.setup_fuel, null, CarPropertyTelemetrySource.ENERGY),
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) null else
-                Access(R.string.setup_background, R.string.setup_background_hint, Manifest.permission.ACCESS_COARSE_LOCATION),
+            Access(
+                R.string.setup_location,
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) R.string.setup_location_hint else
+                    R.string.setup_location_hint_background,
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+                better = Manifest.permission.ACCESS_FINE_LOCATION,
+            ),
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) null else
                 Access(R.string.setup_notification, null, Manifest.permission.POST_NOTIFICATIONS),
-        ).map { it.copy(granted = checkSelfPermission(it.permission) == PackageManager.PERMISSION_GRANTED) }
+        ).map { it.copy(granted = allowed(it.permission), limited = it.better?.let(::allowed) == false) }
         if (before.isNotEmpty() && before != access) telemetry.reconnect()
     }
+
+    private fun allowed(permission: String) = checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
     private fun openSettings() =
         startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))

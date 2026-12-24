@@ -12,6 +12,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.ajmcastro.telemetrydashboard.carapp.screens.NowScreen
+import io.github.ajmcastro.telemetrydashboard.conditions
 import io.github.ajmcastro.telemetrydashboard.data.telemetry.TelemetryService
 import io.github.ajmcastro.telemetrydashboard.domain.model.Signal
 import io.github.ajmcastro.telemetrydashboard.telemetry
@@ -47,6 +48,7 @@ class TelemetrySession : Session() {
                 }
             }
         }
-        return NowScreen(carContext, snapshots)
+        val conditions = carContext.conditions
+        return NowScreen(carContext, snapshots, conditions.weather, conditions.insights)
     }
 }

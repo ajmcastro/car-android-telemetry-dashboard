@@ -16,10 +16,16 @@
     <uses-permission android:name="android.car.permission.CAR_SPEED" />
     <uses-permission android:name="android.car.permission.CAR_ENERGY" />
 
-    <!-- Listening goes on while another app is in front. Android 14 ties this to the location permission. -->
+    <!-- The forecast. Android gives this one without asking. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Listening goes on while another app is in front. Android 14 ties this to the location permission,
+         which the forecast needs anyway. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- The road ahead. The user can choose the approximate location instead. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Declared as optional so that Google Play leaves out no car. -->

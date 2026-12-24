@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import io.github.ajmcastro.telemetrydashboard.R
+import io.github.ajmcastro.telemetrydashboard.domain.weather.Place
 import io.github.ajmcastro.telemetrydashboard.simulator.Scenario
 import io.github.ajmcastro.telemetrydashboard.ui.components.Card
 import io.github.ajmcastro.telemetrydashboard.ui.components.Primary
@@ -37,7 +38,11 @@ data class Access(
     @param:StringRes val label: Int,
     @param:StringRes val hint: Int?,
     val permission: String,
+    /** Asked for together with it. The user may refuse this one alone. */
+    val better: String? = null,
     val granted: Boolean = false,
+    /** Granted without the better one. */
+    val limited: Boolean = false,
 )
 
 data class SetupState(
@@ -46,7 +51,10 @@ data class SetupState(
     val refused: Boolean,
     /** Null for the real car. */
     val demo: Scenario?,
-    val vehicle: String,
+    /** What the driving screen shows. */
+    val now: List<String>,
+    val places: Set<Place>,
+    val positionKnown: Boolean,
 )
 
 @Composable
@@ -55,6 +63,8 @@ fun SetupScreen(
     onAllow: () -> Unit,
     onSettings: () -> Unit,
     onSource: (Scenario?) -> Unit,
+    onSave: (Place) -> Unit,
+    onRemove: (Place) -> Unit,
     onClose: () -> Unit,
 ) {
     Column(
@@ -71,9 +81,10 @@ fun SetupScreen(
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = gap), Arrangement.spacedBy(gap)) {
             Hint(stringResource(R.string.setup_intro))
             Card(stringResource(R.string.setup_now)) {
-                Text(state.vehicle, color = MaterialTheme.colorScheme.onSurface, fontSize = body, lineHeight = 32.sp)
+                for (line in state.now) Text(line, color = MaterialTheme.colorScheme.onSurface, fontSize = body, lineHeight = 32.sp)
             }
             AccessCard(state, onAllow, onSettings)
+            PlacesCard(state, onSave, onRemove)
             SourceCard(state.demo, onSource)
         }
     }
@@ -87,9 +98,10 @@ private fun AccessCard(state: SetupState, onAllow: () -> Unit, onSettings: () ->
                 Column(Modifier.weight(3f)) {
                     Text(stringResource(item.label), color = MaterialTheme.colorScheme.onSurface, fontSize = body)
                     if (item.hint != null && !item.granted) Hint(stringResource(item.hint))
+                    if (item.granted && item.limited) Hint(stringResource(R.string.setup_location_limited))
                 }
                 Text(
-                    stringResource(if (item.granted) R.string.setup_yes else R.string.setup_no), Modifier.weight(1f),
+                    stringResource(if (!item.granted) R.string.setup_no else if (item.limited) R.string.setup_limited else R.string.setup_yes), Modifier.weight(1f),
                     color = if (item.granted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
                     fontSize = body,
                 )
@@ -102,6 +114,28 @@ private fun AccessCard(state: SetupState, onAllow: () -> Unit, onSettings: () ->
             } else {
                 Primary(stringResource(R.string.setup_allow), onClick = onAllow)
             }
+        }
+    }
+}
+
+@Composable
+private fun PlacesCard(state: SetupState, onSave: (Place) -> Unit, onRemove: (Place) -> Unit) {
+    Card(stringResource(R.string.setup_places)) {
+        Hint(stringResource(R.string.setup_places_hint))
+        for (place in Place.entries) {
+            val saved = place in state.places
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(gap), Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    val name = if (place == Place.HOME) R.string.place_home else R.string.place_work
+                    Text(stringResource(name), color = MaterialTheme.colorScheme.onSurface, fontSize = body)
+                    if (!saved) Hint(stringResource(R.string.place_empty))
+                }
+                if (saved) Secondary(stringResource(R.string.place_remove)) { onRemove(place) } else
+                    Secondary(stringResource(R.string.place_save), state.positionKnown) { onSave(place) }
+            }
+        }
+        if (!state.positionKnown) {
+            Hint(stringResource(if (state.demo == null) R.string.setup_places_waiting else R.string.setup_places_demo))
         }
     }
 }
@@ -121,6 +155,7 @@ private fun SourceCard(chosen: Scenario?, onSource: (Scenario?) -> Unit) {
                         Scenario.NORMAL -> R.string.setup_demo_normal
                         Scenario.FREEZING -> R.string.setup_demo_freezing
                         Scenario.LOW_FUEL -> R.string.setup_demo_low_fuel
+                        Scenario.STORM -> R.string.setup_demo_storm
                         Scenario.DROPPED -> R.string.setup_demo_dropped
                     },
                 )

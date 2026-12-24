@@ -13,6 +13,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import io.github.ajmcastro.telemetrydashboard.R
+import io.github.ajmcastro.telemetrydashboard.conditions
 import io.github.ajmcastro.telemetrydashboard.domain.model.Signal
 import io.github.ajmcastro.telemetrydashboard.domain.model.TelemetrySnapshot
 import io.github.ajmcastro.telemetrydashboard.telemetry
@@ -42,6 +43,8 @@ class TelemetryService : Service() {
         }
         if (!running) {
             running = true
+            // Weather and alerts go on as well.
+            scope.launch { conditions.insights.collect {} }
             scope.launch {
                 telemetry.snapshots.awaitEnd()
                 stopSelf()

@@ -11,6 +11,9 @@ enum class Scenario {
     FREEZING,
     LOW_FUEL,
 
+    /** Heavy rain and gusts down the road. */
+    STORM,
+
     /** The car says nothing for half a minute of every five. */
     DROPPED,
 }
