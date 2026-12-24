@@ -72,8 +72,8 @@ class CarProbe(private val context: Context) {
 
     private fun read(manager: CarPropertyManager?, property: Property): String {
         if (manager == null) return "No property service"
-        if (!exists(property.permission)) return "Permission unknown to this car"
-        if (!granted(property.permission)) return "Not allowed yet"
+        // Android 13 hides whether a car knows a permission, so the two cases can't be told apart.
+        if (!granted(property.permission)) return "Not allowed, or unknown to this car"
         return attempt {
             val config = manager.getCarPropertyConfig(property.id) ?: return@attempt "Not offered"
             val area = config.areaIds.firstOrNull() ?: 0
@@ -114,13 +114,6 @@ class CarProbe(private val context: Context) {
             Finding("Internet for apps", online),
             Finding("Location sources", location.ifEmpty { listOf("None") }.joinToString(", ")),
         ))
-    }
-
-    private fun exists(permission: String) = try {
-        packages.getPermissionInfo(permission, 0)
-        true
-    } catch (_: PackageManager.NameNotFoundException) {
-        false
     }
 
     private fun granted(permission: String) =
@@ -173,7 +166,7 @@ class CarProbe(private val context: Context) {
             Property("Tyre pressure", VehiclePropertyIds.TIRE_PRESSURE, TIRES, " kPa"),
         )
 
-        /** What has to be asked for on screen, on this version of Android and in this car. */
+        /** What has to be asked for on screen. A car refuses by itself what it doesn't know. */
         fun missingPermissions(context: Context): List<String> {
             val bluetooth = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 listOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN)
@@ -182,7 +175,7 @@ class CarProbe(private val context: Context) {
             }
             val probe = CarProbe(context)
             return (bluetooth + listOf(SPEED, ENERGY, ENGINE, MILEAGE, TIRES))
-                .filter { probe.exists(it) && !probe.granted(it) }
+                .filter { !probe.granted(it) }
         }
 
         fun bluetoothAllowed(context: Context): Boolean {

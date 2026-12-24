@@ -400,7 +400,8 @@ reports false errors and misses calls that are too new for `minSdk`. On JDK 25 t
 `gradle/gradle-daemon-jvm.properties` fixes the JDK, and Gradle downloads it if needed.
 
 On the development Mac: Android Studio, AAOS API 35 images with and without Play, and the virtual device `Canopy_AAOS_35`
-(landscape, without Play). **Missing:** an older AAOS image for the lower end of the range.
+(landscape, without Play), and `Canopy_AAOS_33` with the Mazda's Android version and 1920 x 1080 px. **Missing:** an AAOS
+image older than API 33.
 
 ### 8.2 Manifest
 
@@ -427,7 +428,7 @@ On the development Mac: Android Studio, AAOS API 35 images with and without Play
 | Car permissions in [5.1](#51-where-each-signal-comes-from) | Native fallback | Each optional |
 
 Every permission can be refused, and the app keeps working with what is left. Each one enters the manifest together with
-the feature that uses it. In 0.1.0, `store` has none and `personal` has those of the probe screen.
+the feature that uses it. In 0.1, `store` has none and `personal` has those of the probe screen.
 
 ### 8.3 Secrets and privacy
 
@@ -518,7 +519,13 @@ secret or personal data is in the repository.
 - Android files the vehicle speed permission under location, so it asks about location. The probe screen explains this.
 - Name: no app called exactly Canopy Drive on Google Play in Portugal or the US; many contain "Canopy". The
   owner searched TMview for Canopy Drive and found nothing. This is a search, not legal advice.
-- **Open:** Google's identity check, the first upload, and every 🚗 check. No adapter has been tried with this app yet.
+- Version 0.1.0 is on the internal testing track (24 December 2026). Play's device catalogue lists two Mazda Connect
+  units as supported: Android 13 (API 33), 1080 x 1920 px, 160 dpi, 8 GB memory. The probe confirms which one, and which
+  way round the screen is.
+- **Open:** installing it in the car, and every 🚗 check. No adapter has been tried with this app yet.
+- **Fixed in 0.1.1**, found on an Android 13 emulator with the Mazda's resolution: the probe reported every vehicle value
+  as unknown, because Android 13 hides who defines a permission. And a Bluetooth search went on after driving off, because
+  Android 13 only pauses a covered screen. Work now ends on the car's own driving signal. **Test on API 33 and 35.**
 
 ### M3 — Domain and telemetry
 

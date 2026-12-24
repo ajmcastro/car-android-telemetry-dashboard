@@ -1,6 +1,6 @@
 # Privacy
 
-**Version 0.1.0 stores and sends nothing.** It has no internet access.
+**Version 0.1 stores and sends nothing.** It has no internet access.
 
 - `store` asks for no permission.
 - `personal` contains **Canopy Check**, a parked screen that shows what the car allows. It asks for Bluetooth and vehicle

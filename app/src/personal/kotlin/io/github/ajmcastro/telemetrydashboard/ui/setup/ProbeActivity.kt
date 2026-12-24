@@ -11,7 +11,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import io.github.ajmcastro.telemetrydashboard.probe.ProbeReport
 import io.github.ajmcastro.telemetrydashboard.ui.theme.CanopyTheme
 import kotlinx.coroutines.Dispatchers
@@ -23,11 +25,12 @@ import java.io.IOException
 /**
  * Parked screen that answers what this car allows. Only in the personal flavour.
  *
- * The system covers it while driving. Everything it does ends in [onStop], so nothing goes on behind that cover.
+ * The system covers it while driving. Its work ends then and in [onStop], so nothing goes on behind that cover.
  */
 class ProbeActivity : ComponentActivity() {
     private val probe by lazy { AdapterProbe(applicationContext) }
     private var work: Job? = null
+    private var restricted = false
     private val devices = mutableMapOf<String, BluetoothDevice>()
 
     private var report by mutableStateOf<ProbeReport?>(null)
@@ -42,6 +45,14 @@ class ProbeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                drivingRestrictions(applicationContext).collect {
+                    restricted = it
+                    if (it) work?.cancel()
+                }
+            }
+        }
         setContent {
             CanopyTheme {
                 ProbeScreen(
@@ -102,7 +113,7 @@ class ProbeActivity : ComponentActivity() {
 
     /** One job at a time: a search disturbs a connection. */
     private fun start(block: suspend () -> Unit) {
-        if (work?.isActive == true || !CarProbe.bluetoothAllowed(this)) return
+        if (restricted || work?.isActive == true || !CarProbe.bluetoothAllowed(this)) return
         work = lifecycleScope.launch { block() }
     }
 

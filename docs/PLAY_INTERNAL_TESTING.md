@@ -66,9 +66,15 @@ The first link can take several hours to work.
 
 ## 5. Install in the car
 
-1. Park. Open Google Play in the car and search for *Canopy Drive*, or look under your apps.
-2. If it isn't there, check the account in Play, that you accepted the opt-in link, and that the release is on the
-   Automotive track. In Play Console, the **device catalogue** shows whether Play excludes your car, and why.
-3. Continue with the [car test](CAR_TEST.md).
+**Searching doesn't work.** Google Play leaves internal tests out of its search results. Install from the app's own page:
+
+1. On a computer or phone, accept the opt-in link with the car's Google account.
+2. With the same account, open the app's page in a browser:
+   `https://play.google.com/store/apps/details?id=io.github.ajmcastro.telemetrydashboard.personal`
+3. Choose **Install** and pick the car from the list of devices. The car needs an internet connection to receive it.
+4. Until Google has reviewed the app once, Play may show a temporary name. Play Console shows it on the app's dashboard.
+5. If the car isn't offered, check the account, the opt-in and that the release is on the Automotive track. In Play
+   Console, the **device catalogue** shows whether Play excludes your car, and why.
+6. Continue with the [car test](CAR_TEST.md).
 
 Never promote `personal` to open testing or production. Its parked screens break Google's rule PE-1 for weather apps.

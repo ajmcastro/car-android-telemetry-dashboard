@@ -10,7 +10,8 @@ What only a real car can answer. Emulator results don't count here.
 
 ## Before you start
 
-- Canopy Drive is installed from Google Play ([guide](PLAY_INTERNAL_TESTING.md)).
+- Canopy Drive is installed from Google Play ([guide](PLAY_INTERNAL_TESTING.md)). The report says version **0.1.1** or newer:
+  0.1.0 shows wrong results on Android 13.
 - The adapter is plugged into the OBD socket. Disconnect it from phones first: it serves one device at a time.
 - The ignition is on. In a closed garage, don't run the engine.
 
@@ -21,7 +22,7 @@ What only a real car can answer. Emulator results don't count here.
 | 1 | Open **Canopy** | "Weather" and "Vehicle" lines | |
 | 2 | Open **Canopy Check** | The report appears | |
 | 3 | Tap **Allow access** and allow what you agree with | Questions about nearby devices and car data. Also about location, because Android counts vehicle speed as location | |
-| 4 | Tap **Read again** and photograph every section | Values, or a reason why not | |
+| 4 | Tap **Read again** and photograph every section | Values, or a reason why not. **Allow access** stays visible if the car doesn't know every permission | |
 | 5 | Press the adapter's button, then tap **Search** | The adapter is listed within about 12 seconds | |
 | 6 | Tap **Pair**, and confirm in the car if asked | "Paired" | |
 | 7 | Tap **Test** | "Secure link open", followed by the adapter's name and a voltage | |
