@@ -16,13 +16,14 @@ built-in (Android Automotive OS).
 | | |
 |---|---|
 | **While driving** | Weather here and ahead, and short alerts, on Google's driver-safe templates |
-| **While parked** | Dashboard with engine, energy, weather and trip history. The system blocks it when you drive |
-| **Smart alerts** | Possible ice, high revs on a cold engine, low battery voltage, heavy rain ahead |
-| **Vehicle data** | From an OBDLink MX+ adapter over Bluetooth, with the car's own data filling gaps |
+| **While parked** | Dashboard with the current drive, fuel, weather and trip history. The system blocks it when you drive |
+| **Smart alerts** | Possible ice, heavy rain or snow ahead, strong gusts, fog, low fuel |
+| **Vehicle data** | Speed, gear, outside temperature, fuel and range, from the car itself. No extra hardware |
 | **No car needed** | A simulated car will run the whole app on the emulator |
 | **Private** | No account, no analytics, no server of ours. See [PRIVACY.md](PRIVACY.md) |
 
-The first target is the 2026 Mazda CX-5. Whether its head unit accepts the adapter is still to be tested.
+The first target is the 2026 Mazda CX-5. Its head unit refused an OBD Bluetooth adapter, so engine data
+is [planned for later](docs/IMPLEMENTATION_PLAN.md#m9--obd-adapter-later).
 
 ## Build it
 

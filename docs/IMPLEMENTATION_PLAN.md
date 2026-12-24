@@ -4,8 +4,11 @@
 weather and short driver alerts while driving, and a full telemetry dashboard while parked. First target: a 2026 Mazda CX-5 with Google
 built-in, installed through Google Play internal testing.
 
-**Status: M1 done, M2 built and waiting for the upload and the car.** Milestones start only when the owner says so, one at a time, and each ends with
-something that can be run and reviewed.
+**Status: M1 and M2 done, M3 not started.** Milestones start only when the owner says so, one at a time, and each ends
+with something that can be run and reviewed.
+
+**Changed after the car test of 24 December 2026:** the Mazda refuses the OBD adapter, so version 1 uses the car's own data.
+Everything about the adapter waits in [M9](#m9--obd-adapter-later).
 
 Platform facts were checked on 23 December 2026 ([sources](#11-sources)). Anything not proven on the real car is
 marked **to verify**, with the milestone that settles it. 🚗 marks a check that needs the car. Emulator results never
@@ -51,21 +54,14 @@ project. Closed testing is reviewed without blocking; open testing and productio
 
 The flavours have different application IDs, so a `personal` build can't be promoted to production by mistake.
 
-### 1.2 The Bluetooth link from the head unit is unproven
+### 1.2 The car refuses the Bluetooth adapter
 
-The OBDLink MX+ uses **Bluetooth Classic**, not Bluetooth LE. On Android that means a serial (RFCOMM/SPP) socket,
-which is a standard API. What nobody could confirm is whether **this Mazda** lets a user pair a device that isn't a
-phone, and lets an installed app open a socket to it. No report of it working or failing on AAOS was found.
+**Settled in M2: this Mazda refuses the OBDLink MX+.** The adapter uses Bluetooth Classic, and pairing
+ends after a second without the car asking the driver. The findings are kept in [M9](#m9--obd-adapter-later).
 
-This is the largest risk, so **M2 tests it in the car before the telemetry layer is built on it**.
-
-If the car refuses:
-
-| Fallback | Gives | Cost |
-|---|---|---|
-| A. `CarPropertyManager` only | Speed, outside temperature, fuel, gear, possibly RPM. No coolant or voltage | None |
-| B. Bluetooth LE adapter, such as OBDLink CX | All OBD signals, if the car allows LE | New hardware; same code above the transport |
-| C. Mock source | Demo only | None |
+**Decision of the owner, 24 December 2026:** go on without the adapter, on what the car offers to apps
+(`CarPropertyManager`). That gives speed, gear, outside temperature, fuel and range. It doesn't give engine speed, coolant
+temperature, engine load or voltage.
 
 ### 1.3 `minSdk` must be 29, not 28
 
@@ -104,8 +100,8 @@ A drawn weather map is left out of version 1: the documented way uses the Maps S
 ### 1.7 More telemetry is available natively than expected
 
 The current API lists RPM, odometer and tyre pressure under permissions that ordinary apps can request. Coolant and oil
-temperature stay reserved for system apps. **Whether the car's Android version and Mazda's implementation offer them is to
-verify in M2**, so every property is probed at run time.
+temperature stay reserved for system apps. On this Mazda, RPM, odometer and tyre pressure are **not** available (M2). Another
+car may differ, so every property is probed at run time.
 
 ---
 
@@ -136,26 +132,20 @@ documents, not from code.
 
 | iOS part | Here | How |
 |---|---|---|
-| `AdapterCommand`: allow-list that makes writing to the car impossible | `AdapterCommand` | Ported with its tests |
-| `PIDTable`: formulas with known answers | `PidTable` | Ported with its tests |
-| `OBDSession`: identify, discover, poll, recover | `ObdSession` | Ported to coroutines |
-| `PollScheduler`: most overdue first, several values per request | `PollScheduler` | Ported; pure function of time and state |
+| `AdapterCommand`: allow-list that makes writing to the car impossible | `AdapterCommand` | Ported with its tests in M2 |
+| `PIDTable`: formulas with known answers | `PidTable` | M9 |
+| `OBDSession`: identify, discover, poll, recover | `ObdSession` | M9 |
+| `PollScheduler`: most overdue first, several values per request | `PollScheduler` | M9 |
 | `Signal`, `TelemetryHub`: units, age, quality, computed values | `Signal`, `TelemetryHub` | Ported |
-| Car profiles in JSON | Same format | CX-5 profile first |
-| `SimulatedCar`, `SimulatedAdapter` | Mock source and test transport | Ported |
+| Car profiles in JSON | Same format | M9 |
+| `SimulatedCar` | Mock source | Ported, with the signals this car offers |
+| `SimulatedAdapter` | Test transport | M9 |
 | Alert design: hold, raise, cool down, clear | `DriverInsightsEngine` | Built from the design |
 | Cockpit principles | Parked dashboard | Adapted to Compose and car touch targets |
 | `check-private-data.sh` | Same | Extended for Android keystores and Play credentials |
 | ExternalAccessory link, iPhone position link | **Not needed** | The car has its own Bluetooth, position and, normally, internet |
 
-Facts already measured by that project on a CX-5 of this type, which this plan relies on:
-
-- CAN with 29-bit identifiers at 500 kbit/s; about 20 single-value requests per second.
-- **No oil temperature (`5C`) and no outside temperature (`46`)** over OBD. "Cold engine" must use coolant.
-  Outside temperature has to come from the car's own API or the forecast.
-- The adapter keeps answering with the ignition off, and once stalled completely. Recovery must tell the two apart.
-- The adapter serves **one device at a time**. A paired phone or tablet may take it before the car does.
-- No profile has a redline yet, so no alert may depend on one.
+Facts that project measured over OBD on a CX-5 are kept in [M9](#m9--obd-adapter-later).
 
 ---
 
@@ -166,15 +156,15 @@ Facts already measured by that project on a CX-5 of this type, which this plan r
 ```mermaid
 flowchart LR
     subgraph Sources
-        OBD["ObdBluetoothTelemetrySource"]
-        MOCK["MockTelemetrySource"]
         CAR["CarPropertyTelemetrySource"]
+        MOCK["MockTelemetrySource"]
+        OBD["ObdBluetoothTelemetrySource<br/>M9, later"]
         LOC["LocationSource"]
         METEO["Open-Meteo"]
     end
-    OBD --> TR["TelemetryRepository"]
+    CAR --> TR["TelemetryRepository"]
     MOCK --> TR
-    CAR -->|fills gaps| TR
+    OBD -.-> TR
     LOC --> WR["WeatherRepository"]
     METEO --> WR
     TR --> ENG["DriverInsightsEngine"]
@@ -194,7 +184,8 @@ flowchart LR
    stale.
 2. **Both UIs share the same repositories and engine.** An alert can't differ between them.
 3. **Decisions live in pure Kotlin**, with time passed in, so they are tested in milliseconds without an emulator.
-4. **Read-only towards the car.** Only OBD modes 01, 02, 03, 07, 09 and 0A, enforced by type and by test.
+4. **Read-only towards the car.** The app never sets a car property. For the adapter, only OBD modes 01, 02, 03, 07, 09
+   and 0A can be expressed, enforced by type and by test.
 5. **Dependencies are few.** Constructor injection from one `AppContainer`; no dependency-injection framework.
 
 ### 4.3 Modules and packages
@@ -206,28 +197,31 @@ core/                              pure Kotlin/JVM
   domain/model/                    Signal, Reading, TelemetrySnapshot, Weather, Insight
   domain/repository/               TelemetryRepository, WeatherRepository, LocationSource
   domain/insights/                 DriverInsightsEngine, rules, thresholds
-  obd/                             AdapterCommand, PidTable, ObdSession, PollScheduler, ObdTransport
-  simulator/                       SimulatedCar, SimulatedAdapter
+  obd/                             AdapterCommand, ObdTransport (the rest in M9)
+  probe/                           report of the probe screen
+  simulator/                       SimulatedCar
 app/                               Android Automotive application
-  src/main/     data/telemetry/    ObdBluetoothTelemetrySource, CarPropertyTelemetrySource, MockTelemetrySource
+  src/main/     data/telemetry/    CarPropertyTelemetrySource, MockTelemetrySource
                 data/weather/      OpenMeteoWeatherRepository
                 data/location/     vehicle position
                 data/history/      Room database, TripRecorder
                 carapp/            CarAppService, Session, screens
                 ui/theme/          colours, type, shared components
-                ui/setup/          permissions, adapter, settings (both flavours)
+                ui/setup/          permissions, settings (both flavours)
   src/personal/ ui/parked/         dashboard (this flavour only)
+                ui/setup/          probe screen, adapter test
+                data/telemetry/    RfcommTransport
   src/store/                       no dashboard
 docs/  scripts/  .github/
 ```
 
 ### 4.4 The telemetry interface
 
-The brief asks for one interface with two implementations. This plan keeps that shape and adds one small layer, because
-the native car API must *fill gaps* in OBD data instead of replacing it:
+The brief asks for one interface with two implementations. This plan keeps that shape and adds one small layer, so that an
+adapter can join later without a change to the rest of the app:
 
-- `TelemetrySource`: connects and emits readings. Implemented by `ObdBluetoothTelemetrySource`, `MockTelemetrySource` and
-  `CarPropertyTelemetrySource`.
+- `TelemetrySource`: connects and emits readings. Implemented by `CarPropertyTelemetrySource` and `MockTelemetrySource`,
+  and in M9 by `ObdBluetoothTelemetrySource`.
 - `TelemetryRepository`: what the rest of the app sees: a stream of snapshots and a connection state. It takes the
   best fresh reading for each signal and records where it came from.
 
@@ -238,9 +232,9 @@ Mock data is never mixed with real data, and is always labelled **DEMO** on scre
 | Situation | Behaviour |
 |---|---|
 | App open, parked or driving | Telemetry, weather and insights run |
-| Another app in front | Continues in a foreground service (`connectedDevice`, `location`) with a visible notification |
+| Another app in front | Continues in a foreground service (`location`) with a visible notification |
 | Restrictions begin while the dashboard is open | The system covers it; the app stops drawing. Recording and alerts continue |
-| Ignition off | Polling slows, the trip closes, the service stops, so the 12 V battery isn't drained |
+| Ignition off | The trip closes and the service stops |
 | Car starts | **Nothing starts by itself** in version 1: the driver opens the app |
 
 ---
@@ -249,36 +243,36 @@ Mock data is never mixed with real data, and is always labelled **DEMO** on scre
 
 ### 5.1 Where each signal comes from
 
-| Signal | OBD PID | Native fallback | App permission for the fallback |
+Results from the CX-5 are of 24 December 2026 ([car test](CAR_TEST.md#report)).
+
+| Signal | Car property | App permission | On this CX-5 |
 |---|---|---|---|
-| Speed | `0D` | `PERF_VEHICLE_SPEED` | `CAR_SPEED`, asked at run time |
-| Engine speed | `0C` | `ENGINE_RPM` | `CAR_ENGINE_DETAILED_3P`, run time, **not on this car** |
-| Coolant temperature | `05`, `67` | None for ordinary apps | – |
-| Engine load | `04` | None | – |
-| System voltage | `42`, or `ATRV` at the socket | None | – |
-| Gear | `A4` | `CURRENT_GEAR`, `GEAR_SELECTION` | `CAR_POWERTRAIN`, normal |
-| Fuel level | `2F` | `FUEL_LEVEL` | `CAR_ENERGY`, run time |
-| Fuel rate | `5E`, `9D` | None | – |
-| Hybrid battery charge, current | `5B`, `9A` | None planned | – |
-| Outside temperature | Not on this car | `ENV_OUTSIDE_TEMPERATURE` | `CAR_EXTERIOR_ENVIRONMENT`, normal |
-| Odometer | `A6` | `PERF_ODOMETER` | `CAR_MILEAGE_3P`, run time, not on this car |
-| Tyre pressure | Not standard OBD | `TIRE_PRESSURE` | `CAR_TIRES_3P`, run time, not on this car |
+| Speed | `PERF_VEHICLE_SPEED`, m/s | `CAR_SPEED`, asked at run time | Yes |
+| Gear | `CURRENT_GEAR`, `GEAR_SELECTION` | `CAR_POWERTRAIN`, normal | Yes. Whether `CURRENT_GEAR` changes while driving: **to verify in M3** |
+| Ignition | `IGNITION_STATE` | `CAR_POWERTRAIN`, normal | Yes |
+| Outside temperature | `ENV_OUTSIDE_TEMPERATURE`, °C | `CAR_EXTERIOR_ENVIRONMENT`, normal | Yes, in steps of 0.25 |
+| Night mode | `NIGHT_MODE` | `CAR_EXTERIOR_ENVIRONMENT`, normal | Yes |
+| Fuel level, tank size | `FUEL_LEVEL`, `INFO_FUEL_CAPACITY` | `CAR_ENERGY`, run time; `CAR_INFO`, normal | Yes, **in litres** instead of millilitres |
+| Range | `RANGE_REMAINING`, m | `CAR_ENERGY`, run time | Yes |
+| Engine speed | `ENGINE_RPM` | `CAR_ENGINE_DETAILED_3P`, run time | No |
+| Odometer | `PERF_ODOMETER` | `CAR_MILEAGE_3P`, run time | No |
+| Tyre pressure | `TIRE_PRESSURE` | `CAR_TIRES_3P`, run time | No |
+| Coolant, engine load, voltage | None for ordinary apps | – | Only with an adapter: [M9](#m9--obd-adapter-later) |
 
-The app asks both the car and the adapter what they support. A signal that isn't available has no card, instead of a
-card with a dash.
+Computed: distance from speed over time, and average consumption from the fuel level. Both are marked **estimated**; the
+fuel level moves in steps, so consumption only means something over a longer distance.
 
-### 5.2 Transport
+The app asks the car what it supports. A signal that isn't available has no card, instead of a card with a dash.
 
-`ObdTransport` opens, sends, receives and closes. Implementations:
+### 5.2 Fuel unit
 
-- `RfcommTransport` for the MX+.
-- `BleTransport`: an interface-level scaffold only, until an LE adapter is available to test with.
-- `SimulatedTransport`, which answers the same text commands as the adapter, so tests cover the real session code.
+Android defines millilitres, this Mazda answers in litres. No car has a tank below 1 litre or above 1,000 litres, so a tank
+size under 1,000 means litres. The rule has a test, and without a tank size no fuel volume is shown.
 
 ### 5.3 Targets
 
-- RPM and speed at **5 Hz or more** 🚗.
-- Data back within 15 s of an engine restart, without a touch 🚗.
+- Speed changes on screen within a second of the dial. How often the car reports it: **to verify in M3** 🚗.
+- Data is back within 15 s of a restart, without a touch 🚗.
 - Old values turn grey and show their age. They never look live.
 
 ---
@@ -303,21 +297,15 @@ Starting thresholds, **to be tuned with real drives in M8**:
 | Insight | Condition | Holds | Level |
 |---|---|---|---|
 | Possible ice | Outside ≤ 3 °C with rain, snow, or high humidity near dew point | 30 s | Caution |
-| Cold engine, high RPM | Coolant < 60 °C and RPM > 3,000 | 2 s | Advisory |
-| Engine hot | Coolant ≥ 110 °C | 5 s | Warning |
-| Low system voltage | Engine running and < 12.0 V | 60 s | Advisory, then Caution once confirmed |
-| Low battery at rest | Engine off, ignition on and < 11.8 V | 60 s | Advisory, then Caution once confirmed |
 | Heavy rain or snow ahead | Forecast at projected points in the next 30 min | – | Caution |
 | Strong gusts | Gusts ≥ 60 km/h, stronger wording across the heading | – | Caution |
 | Fog | Visibility < 1 km | – | Caution |
 | Low fuel | Level ≤ 10 % | 60 s | Advisory |
-| Engine warning lamp | Reported on | 5 s | Caution |
 | Data lost | Telemetry silent | 15 s | Advisory |
 
 Points that need care:
 
-- The CX-5 is a **mild hybrid**. Its voltage may move with charging strategy and engine stop-start, so a simple
-  "below 13 V" rule would give false alarms. The voltage rules are advisory until real data confirms them.
+- The rules about engine and battery need an adapter and wait in [M9](#m9--obd-adapter-later).
 - A stale or missing input **never raises an alert**, and never counts as "all fine" either.
 - Wording is cautious: "possible ice", not "ice". The app advises; it doesn't replace the car's warnings.
 
@@ -355,8 +343,8 @@ the same thing in the same place; everything has an age.
 | Page | Question it answers | Content |
 |---|---|---|
 | **Overview** | Is everything fine? | One vehicle-state hero, weather now, top insights, key signals as range bars |
-| **Engine** | What is it doing? | RPM and load, coolant warm-up curve, throttle, power where available |
-| **Energy** | How are fuel and battery? | Voltage trend, fuel, consumption, hybrid battery |
+| **Drive** | How is this drive going? | Speed over time, distance, gear, outside temperature along the way |
+| **Fuel** | How far can I go? | Level, range, estimated consumption |
 | **Weather** | What is coming? | Hours ahead, rain, wind, ice risk, saved place |
 | **Trips** | What happened? | History, charts per signal, alerts on the time axis, export |
 
@@ -418,14 +406,14 @@ image older than API 33.
 
 | Permission | For | Note |
 |---|---|---|
-| `BLUETOOTH_CONNECT` | Adapter | API 31+; asked while parked |
+| `BLUETOOTH_CONNECT` | Adapter test in `personal` | API 31+; asked while parked |
 | `BLUETOOTH_SCAN` | Finding the adapter | API 31+, `neverForLocation` |
 | `BLUETOOTH`, `BLUETOOTH_ADMIN` | The same on API 29–30 | `maxSdkVersion=30` |
 | `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` | Weather here and ahead | Works with coarse only. No background location |
 | `INTERNET`, `ACCESS_NETWORK_STATE` | Forecast | |
-| `FOREGROUND_SERVICE` and its `CONNECTED_DEVICE` and `LOCATION` types | Recording with another app in front | Declared in Play Console |
+| `FOREGROUND_SERVICE` and its `LOCATION` type | Recording with another app in front | Declared in Play Console |
 | `POST_NOTIFICATIONS` | Imminent alerts | API 33+; optional |
-| Car permissions in [5.1](#51-where-each-signal-comes-from) | Native fallback | Each optional |
+| Car permissions in [5.1](#51-where-each-signal-comes-from) | Vehicle data | Each optional |
 
 Every permission can be refused, and the app keeps working with what is left. Each one enters the manifest together with
 the feature that uses it. In 0.1, `store` has none and `personal` has those of the probe screen.
@@ -435,7 +423,7 @@ the feature that uses it. In 0.1, `store` has none and `personal` has those of t
 - Signing details come from an ignored `keystore.properties` locally. CI builds are unsigned or debug.
 - Never committed: VIN, positions, real drives, adapter addresses, keystores, Play credentials.
 - `scripts/check-private-data.sh` runs before commits and on every push.
-- The VIN is used in memory to choose a profile, and is never stored or logged.
+- The VIN is not read.
 - No account, analytics or server. Trips stay in the car and can be deleted in the app. Cloud backup is off.
 
 ---
@@ -445,21 +433,22 @@ the feature that uses it. In 0.1, `store` has none and `personal` has those of t
 | | Milestone | At the end you can | Size | Car |
 |---|---|---|---|---|
 | ✅ | [M1](#m1--project-setup-and-open-source-baseline) Setup and OSS baseline | Clone, build and launch an empty template app | S | |
-| 🔶 | [M2](#m2--first-contact-with-the-car) First contact with the car | Know what this Mazda allows | S | 🚗 |
-| ⬜ | [M3](#m3--domain-and-telemetry) Domain and telemetry | Receive live or simulated signals | L | 🚗 |
-| ⬜ | [M4](#m4--weather-and-insights) Weather and insights | Get correct alerts from telemetry and weather | M | |
+| ✅ | [M2](#m2--first-contact-with-the-car) First contact with the car | Know what this Mazda allows | S | 🚗 |
+| ⬜ | [M3](#m3--domain-and-telemetry) Domain and telemetry | Receive live or simulated signals | M | 🚗 |
+| ⬜ | [M4](#m4--weather-and-insights) Weather and insights | Get correct alerts from vehicle and weather data | M | |
 | ⬜ | [M5](#m5--driving-ui) Driving UI | Use the app while driving | M | 🚗 |
 | ⬜ | [M6](#m6--parked-dashboard) Parked dashboard | Explore everything while parked | L | 🚗 |
 | ⬜ | [M7](#m7--trips-and-history) Trips and history | Look back at drives | M | 🚗 |
 | ⬜ | [M8](#m8--hardening-and-play-readiness) Hardening and Play readiness | Depend on it, and share it | M | 🚗 |
+| ⏸ | [M9](#m9--obd-adapter-later) OBD adapter, later | See engine data, if a way into the car is found | L | 🚗 |
 
 ```mermaid
 flowchart LR
     M1 --> M2 --> M3 --> M4 --> M5 --> M8
     M4 --> M6 --> M7 --> M8
+    M8 -.-> M9
 ```
 
-If the M2 car visit has to wait, M3 can go on against the simulator, but that is a decision to take, not the default.
 
 **Every milestone also needs:** `./gradlew build` and the private-data check pass, documents match the app, and no
 secret or personal data is in the repository.
@@ -511,22 +500,22 @@ secret or personal data is in the repository.
 - 🚗 The template screen stays usable while driving, checked by a passenger, and the probe screen is blocked.
 - 🚗 Pairing with the MX+ and the answer to `ATI`: works or doesn't, written down.
 
-**Decision:** *go* with the MX+, or choose a fallback from [1.2](#12-the-bluetooth-link-from-the-head-unit-is-unproven).
+**Decision:** go on with the car's own data, without the adapter ([1.2](#12-the-car-refuses-the-bluetooth-adapter)).
 
-**State on 23 December 2026**
+**State on 24 December 2026: done**
 - Built: probe screen, read-only adapter commands, Bluetooth link with a time limit, signing, both guides.
 - On the emulator, driving covers the probe screen and ends its Bluetooth search, while the template screen stays usable.
 - Android files the vehicle speed permission under location, so it asks about location. The probe screen explains this.
 - Name: no app called exactly Canopy Drive on Google Play in Portugal or the US; many contain "Canopy". The
   owner searched TMview for Canopy Drive and found nothing. This is a search, not legal advice.
-- Version 0.1.0 is on the internal testing track (24 December 2026). Play's device catalogue lists two Mazda Connect
+- Versions 0.1.0 to 0.1.2 went to the internal testing track. Play's device catalogue lists two Mazda Connect
   units as supported: Android 13 (API 33), 160 dpi, 8 GB memory. The screen is landscape, 1920 x 1080 px.
-- **In the car, 24 December 2026:** install, template screen and driving block work. The car offers most native values, but
+- **In the car, 24 December 2026:** install and driving block work, and Canopy opens and stays
+  on screen while moving. The car offers most native values, but
   no engine speed, odometer or tyre pressure ([results](CAR_TEST.md#report)).
-- **Open:** pairing with the MX+. The app finds it, then pairing fails. The cause is unknown. The car showed no pairing
-  question, neither on screen nor in the notifications. 0.1.2 reports the reason and can also try without pairing.
-- Fuel comes in litres from this car, not in millilitres. M3 must compare it with the tank size before showing it.
-- The car's Bluetooth settings may list only some kinds of devices, so pairing has to start in the app.
+- The MX+ is refused: see [M9](#m9--obd-adapter-later).
+- Internet, GPS and Bluetooth LE are available to apps.
+- Fuel comes in litres from this car (tank size 56), not in millilitres. See [5.2](#52-fuel-unit).
 - **Fixed in 0.1.1**, found on an Android 13 emulator with the Mazda's resolution: the probe reported every vehicle value
   as unknown, because Android 13 hides who defines a permission. And a Bluetooth search went on after driving off, because
   Android 13 only pauses a covered screen. Work now ends on the car's own driving signal. **Test on API 33 and 35.**
@@ -534,21 +523,21 @@ secret or personal data is in the repository.
 ### M3 — Domain and telemetry
 
 **Deliverables**
-- Signals, snapshots, hub with age and quality, and computed values.
-- Ported OBD engine: allow-list, decoding, session, scheduler, profiles.
-- `MockTelemetrySource` with selectable scenarios: normal drive, cold start, overheating, weak battery, dropped link.
-- `ObdBluetoothTelemetrySource`, `CarPropertyTelemetrySource`, and the repository that merges them.
-- Foreground service, and setup screens for permissions and adapter.
+- Signals, snapshots, hub with age and quality, and computed values: distance and estimated consumption.
+- `CarPropertyTelemetrySource`: asks what the car offers, listens for changes, and tells the fuel unit.
+- `MockTelemetrySource` with selectable scenarios: normal drive, freezing rain, low fuel, dropped data.
+- `TelemetryRepository`, open for a further source.
+- Foreground service, and a setup screen for permissions in both flavours.
+- The "Vehicle" line in Canopy shows live data.
 
-**Key files:** `core/domain/model/Signal.kt`, `core/domain/repository/TelemetryRepository.kt`, `core/obd/*`,
-`core/simulator/*`, `app/data/telemetry/*`
+**Key files:** `core/domain/model/Signal.kt`, `core/domain/repository/TelemetryRepository.kt`, `core/simulator/*`,
+`app/data/telemetry/CarPropertyTelemetrySource.kt`
 
 **Verification**
-- `./gradlew :core:test`: every PID formula against a known answer; whole sessions with slow answers, garbage,
-  disconnection mid-answer and ignition off.
-- A test proves that no command that writes to the car can be built.
-- Native properties change in the app when changed in the emulator's vehicle controls.
-- 🚗 RPM and speed match the dials at 5 Hz or more for 30 minutes; data returns within 15 s of a restart.
+- `./gradlew :core:test`: units, ageing, computed values, both fuel units, missing and refused signals.
+- Properties change in the app when changed in the emulator's vehicle controls, on API 33 and 35.
+- With every permission refused the app still works and says what is missing.
+- 🚗 Speed, temperature, fuel and range match the dials on a 30-minute drive; the rate of speed updates is written down.
 
 ### M4 — Weather and insights
 
@@ -586,7 +575,7 @@ secret or personal data is in the repository.
 
 **Deliverables**
 - Approved mock-up of Overview, **before** its code.
-- Theme, components (range bar, dial, trend chart, insight card, horizon band) and the pages Overview, Engine, Energy and
+- Theme, components (range bar, dial, trend chart, insight card, horizon band) and the pages Overview, Drive, Fuel and
   Weather.
 - `UxRestrictionsMonitor` around `CarUxRestrictionsManager`.
 - Demo mode from the first screen.
@@ -631,10 +620,88 @@ secret or personal data is in the repository.
   history.
 - 🚗 A drive of two hours or more without a crash or a manual reconnection.
 - 🚗 No false warning during a week of normal driving.
-- 🚗 The 12 V battery is unaffected after a week with the adapter plugged in.
 
 **Production is optional and not part of this milestone.** It would need the `store` flavour, Google's car review, and,
 for personal developer accounts created after 13 November 2023, a closed test with at least 12 testers for 14 days.
+
+### M9 — OBD adapter, later
+
+**Paused on 24 December 2026.** Version 1 doesn't depend on it. This section keeps what was learned, so that nobody has to
+find it out again.
+
+**What it would add:** engine speed, coolant temperature, engine load, system voltage, fuel rate, hybrid battery, warning lamp.
+
+**What was tried** with an OBDLink MX+ (Bluetooth Classic) in the CX-5, Android 13, security patch January 2026
+
+| Attempt | Result |
+|---|---|
+| Search from the app | Works. The adapter is found |
+| Search in the car's Bluetooth settings | The adapter isn't listed. Android lets carmakers limit that list to kinds of devices |
+| Pairing from the app (`createBond`) | Android raises a pairing question of type 2 (confirm a code). Pairing ends **after 1 second** with code 1, authentication failed |
+| Looking for the question | Never shown, neither on screen nor in the notifications |
+| Serial link without pairing (insecure RFCOMM) | `read failed, socket might closed or timeout, read ret: -1` |
+| The same code between two emulators | Finds, asks, pairs. So the app's side works up to the data link, which needs a real adapter |
+
+**Conclusion, likely but not proven:** the head unit declines Bluetooth devices that aren't phones. The adapter itself works
+with an iPhone. The other explanation, that the adapter ends the pairing, wasn't ruled out with another Android device.
+
+**What can't work**
+- Answering the question from the app: `setPairingConfirmation` needs `BLUETOOTH_PRIVILEGED`, which only system apps get.
+- Android's pairing without a dialog, for apps that use `CompanionDeviceManager`: in Android 13's phone settings it covers
+  another type of question only, and the car settings in Android's source don't have it.
+
+**When to come back:** after a Mazda system update (compare the security patch in Canopy Check), with another car, or if engine
+data becomes important enough.
+
+**Steps, each only if the one before succeeds**
+1. Repeat steps 5 to 7 of the [car test](CAR_TEST.md). **Canopy Check stays in `personal`** for this. Pair the MX+ with an
+   Android phone too, to rule out the adapter.
+2. Add an LE test to Canopy Check and try it with an LE device that is already at hand. **Buy no adapter before this works.**
+   An OBDLink CX isn't a safe choice: its [notes](https://support.obdlink.com/support/solutions/articles/43000746707-obdlink-cx-adapter-notes)
+   describe bonding and encryption, so the car may refuse it in the same way.
+3. Port the OBD engine from the iOS project with its tests: `PidTable`, `ObdSession`, `PollScheduler`, profiles,
+   `SimulatedAdapter`. Add `ObdBluetoothTelemetrySource`, which goes before the car's own data where both have a signal.
+4. Add the engine page and the rules below.
+
+An idea that wasn't examined: the iPhone app reads the adapter and passes the values to the car.
+
+**Already in the code:** `AdapterCommand` (read-only allow-list), `ObdTransport`, `RfcommTransport`, `AdapterProbe`.
+
+**Signals over OBD**
+
+| Signal | PID | Signal | PID |
+|---|---|---|---|
+| Speed | `0D` | Fuel level | `2F` |
+| Engine speed | `0C` | Fuel rate | `5E`, `9D` |
+| Coolant temperature | `05`, `67` | Hybrid battery charge, current | `5B`, `9A` |
+| Engine load | `04` | Gear | `A4` |
+| System voltage | `42`, or `ATRV` at the socket | Odometer | `A6` |
+
+**Facts measured by the iOS project on a CX-5**
+- CAN with 29-bit identifiers at 500 kbit/s; about 20 single-value requests per second.
+- No oil temperature (`5C`) and no outside temperature (`46`). "Cold engine" must use coolant.
+- The adapter keeps answering with the ignition off, and once stalled completely. Recovery must tell the two apart.
+- The adapter serves one device at a time. A paired phone or tablet may take it before the car does.
+- No profile has a redline yet, so no alert may depend on one.
+
+**Rules to add to the insights engine**
+
+| Insight | Condition | Holds | Level |
+|---|---|---|---|
+| Cold engine, high RPM | Coolant < 60 °C and RPM > 3,000 | 2 s | Advisory |
+| Engine hot | Coolant ≥ 110 °C | 5 s | Warning |
+| Low system voltage | Engine running and < 12.0 V | 60 s | Advisory, then Caution once confirmed |
+| Low battery at rest | Engine off, ignition on and < 11.8 V | 60 s | Advisory, then Caution once confirmed |
+| Engine warning lamp | Reported on | 5 s | Caution |
+
+The CX-5 is a **mild hybrid**: its voltage may move with charging strategy and engine stop-start, so a simple "below 13 V" rule
+would give false alarms.
+
+**Verification**
+- Every PID formula against a known answer; whole sessions with slow answers, garbage, disconnection mid-answer and
+  ignition off. A test proves that no command that writes to the car can be built.
+- 🚗 RPM and speed match the dials at 5 Hz or more for 30 minutes; data returns within 15 s of a restart.
+- 🚗 The 12 V battery is unaffected after a week with the adapter plugged in.
 
 ---
 
@@ -642,15 +709,13 @@ for personal developer accounts created after 13 November 2023, a closed test wi
 
 | Risk | Effect | Response |
 |---|---|---|
-| Car refuses the MX+ | No coolant, voltage or load | Tested in M2; fallbacks in 1.2 |
-| Mazda exposes few native properties | Weaker fallback | Probed in M2; signals without a source are hidden |
+| Car refuses the MX+: **happened in M2** | No engine speed, coolant, voltage or load | Car's own data in version 1; adapter in M9 |
+| A Mazda update removes a value | A signal disappears | Probed at run time; signals without a source are hidden |
 | Play doesn't offer the app to this car | Can't install | First upload in M2, not at the end |
 | `personal` build reaches a reviewed track | Rejection | Separate application ID and manifest check in CI |
 | Telemetry alerts judged outside `WEATHER` | `store` rejected | Build flag to remove them |
 | False alerts | Driver ignores all of them | Hold, cooldown, stale-input rule, tuning with real drives |
 | Head unit slower than the emulator | Stutter | Measured in M6 on the car; drawing kept simple |
-| Phone or tablet takes the adapter first | "Not connected" | Clear message and a step in the guide |
-| Flat 12 V battery | Car won't start | Polling stops with the ignition; checked in M8 |
 | Weather service changes or fails | No forecast | Behind an interface; cached forecast with age |
 
 ---
@@ -670,7 +735,7 @@ Google
 - [Testing requirements for personal developer accounts](https://support.google.com/googleplay/android-developer/answer/14151465)
 
 Vehicle, adapter and weather
-- [Mazda on the 2026 CX-5](https://news.mazdausa.com/2025-12-02-Mazda-Expands-on-New-In-Vehicle-Technologies-in-2026-CX-5). The car's Android version wasn't found
+- [Mazda on the 2026 CX-5](https://news.mazdausa.com/2025-12-02-Mazda-Expands-on-New-In-Vehicle-Technologies-in-2026-CX-5). Its Android version was read in M2: 13
 - [OBDLink MX+](https://www.obdlink.com/products/obdlink-mxp/)
 - [Open-Meteo terms](https://open-meteo.com/en/terms)
 - [iOS project: vehicle data](https://github.com/ajmcastro/car-telemetry-dashboard/blob/main/docs/05-vehicle-data.md) and [cockpit design](https://github.com/ajmcastro/car-telemetry-dashboard/blob/main/docs/03-cockpit-design.md)

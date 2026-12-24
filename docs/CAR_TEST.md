@@ -2,8 +2,8 @@
 
 What only a real car can answer. Emulator results don't count here.
 
-**Status: first run on 24 December 2026 with 0.1.1. Everything passed except pairing with the adapter, which is still open.**
-The result columns below are for the next run, with 0.1.2.
+**Status: run on 24 December 2026 with 0.1.1 and 0.1.2. Everything passed except the adapter, which the car refuses.**
+The result columns below are empty for the next car.
 
 > [!WARNING]
 > Do the parked part with the car standing still in a safe place. In the driving part, **a passenger** operates and looks
@@ -45,7 +45,7 @@ the exact words either way: a refusal is a result too.
 The report leaves out Bluetooth addresses, the odometer value and names of devices that aren't adapters. Still, look at a
 photo before you publish it: it may show other parts of the car's screen.
 
-| | Result, 24 December 2026, version 0.1.1 |
+| | Result, 24 December 2026, versions 0.1.1 and 0.1.2 |
 |---|---|
 | Car | Mazda CX-5, reports model year 2025. Head unit: Panasonic Mazda Connect |
 | Android and Car API level | Android 13 (API 33), security patch January 2026. Car API level 8 |
@@ -53,13 +53,13 @@ photo before you publish it: it may show other parts of the car's screen.
 | Install | From Play internal testing, started on the Play website |
 | Native values offered | Speed, gear selector, current gear, ignition, outside temperature (0.25 °C steps), night mode, fuel level, range, make, model, year |
 | Not offered | Engine speed, odometer, tyre pressure |
-| Fuel level | About 17 with a range of 179.5 km: **litres**, although Android defines millilitres |
-| While driving | Canopy Check is blocked and returns after parking. Canopy shows its two lines |
-| Adapter | Found by the app's search. **Pairing failed**, reason unknown, and the car showed no pairing question, also not behind the bell icon. The car's own Bluetooth settings don't list it |
-| Not recorded | Bluetooth and weather sections of the report |
+| Fuel | Level about 17, tank size 56: **litres**, although Android defines millilitres |
+| While driving | Canopy Check is blocked and returns after parking. Canopy opens and stays on screen while moving |
+| Adapter | Found by the app's search. **Pairing fails after 1 second** with code 1 (authentication failed). Android raised a pairing question (type 2, confirm a code), but the car never showed it, also not behind the bell icon. Without pairing, the serial link fails too. The car's own Bluetooth settings don't list it |
+| Bluetooth | Classic and LE available to apps |
+| For the weather | Apps have internet. Location sources: GPS, fused, passive |
 
 ## Decision
 
-*Open*, until 0.1.2 has shown why pairing fails. Without the adapter, the native values already cover speed,
-temperature, fuel, range and gear. Go with the OBDLink MX+, or take a
-[fallback](IMPLEMENTATION_PLAN.md#12-the-bluetooth-link-from-the-head-unit-is-unproven).
+**Go on with the car's own data, without the adapter** (owner, 24 December 2026). The OBDLink MX+ couldn't be used with this
+Mazda's head unit. What was learned about it is kept in [M9](IMPLEMENTATION_PLAN.md#m9--obd-adapter-later).
