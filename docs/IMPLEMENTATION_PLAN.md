@@ -4,7 +4,7 @@
 weather and short driver alerts while driving, and a full telemetry dashboard while parked. First target: a 2026 Mazda CX-5 with Google
 built-in, installed through Google Play internal testing.
 
-**Status: M1 and M2 done, M3 built and waiting for its drive.** Milestones start only when the owner says so, one at a time, and each ends
+**Status: M1 to M3 done, M4 not started.** Milestones start only when the owner says so, one at a time, and each ends
 with something that can be run and reviewed.
 
 **Changed after the car test of 24 December 2026:** the Mazda refuses the OBD adapter, so version 1 uses the car's own data.
@@ -248,8 +248,8 @@ Results from the CX-5 are of 24 December 2026 ([car test](CAR_TEST.md#report)).
 
 | Signal | Car property | App permission | On this CX-5 |
 |---|---|---|---|
-| Speed | `PERF_VEHICLE_SPEED`, m/s | `CAR_SPEED`, asked at run time | Yes |
-| Gear | `CURRENT_GEAR`, `GEAR_SELECTION` | `CAR_POWERTRAIN`, normal | Yes. Whether `CURRENT_GEAR` changes while driving: **to verify in M3** |
+| Speed | `PERF_VEHICLE_SPEED`, m/s | `CAR_SPEED`, asked at run time | Yes, 9 times per second. `PERF_VEHICLE_SPEED_DISPLAY`, the speed of the dial, too |
+| Gear | `CURRENT_GEAR`, `GEAR_SELECTION` | `CAR_POWERTRAIN`, normal | Yes. `CURRENT_GEAR` follows gears 1 to 6 while driving |
 | Ignition | `IGNITION_STATE` | `CAR_POWERTRAIN`, normal | Yes |
 | Outside temperature | `ENV_OUTSIDE_TEMPERATURE`, °C | `CAR_EXTERIOR_ENVIRONMENT`, normal | Yes, in steps of 0.25 |
 | Night mode | `NIGHT_MODE` | `CAR_EXTERIOR_ENVIRONMENT`, normal | Yes |
@@ -272,7 +272,8 @@ size under 1,000 means litres. The rule has a test, and without a tank size no f
 
 ### 5.3 Targets
 
-- Speed changes on screen within a second of the dial. How often the car reports it: **to verify in M3** 🚗.
+- Speed changes on screen within a second of the dial. The car reports it 9 times per second, with gaps of at most
+  0.2 s (M3).
 - Data is back within 15 s of a restart, without a touch 🚗.
 - Old values turn grey and show their age. They never look live.
 
@@ -439,7 +440,7 @@ those for vehicle data and the service; `personal` also has those of the probe s
 |---|---|---|---|---|
 | ✅ | [M1](#m1--project-setup-and-open-source-baseline) Setup and OSS baseline | Clone, build and launch an empty template app | S | |
 | ✅ | [M2](#m2--first-contact-with-the-car) First contact with the car | Know what this Mazda allows | S | 🚗 |
-| 🔶 | [M3](#m3--domain-and-telemetry) Domain and telemetry | Receive live or simulated signals | M | 🚗 |
+| ✅ | [M3](#m3--domain-and-telemetry) Domain and telemetry | Receive live or simulated signals | M | 🚗 |
 | ⬜ | [M4](#m4--weather-and-insights) Weather and insights | Get correct alerts from vehicle and weather data | M | |
 | ⬜ | [M5](#m5--driving-ui) Driving UI | Use the app while driving | M | 🚗 |
 | ⬜ | [M6](#m6--parked-dashboard) Parked dashboard | Explore everything while parked | L | 🚗 |
@@ -544,13 +545,18 @@ secret or personal data is in the repository.
 - With every permission refused the app still works and says what is missing.
 - 🚗 Speed, temperature, fuel and range match the dials on a 30-minute drive; the rate of speed updates is written down.
 
-**State on 24 December 2026: built as 0.2.0, waiting for the [drive](CAR_TEST.md#live-data-020)**
+**State on 24 December 2026: done with 0.2.0**
+- 🚗 The [drive](CAR_TEST.md#live-data-020) passed: values in step with the car, also after the map and after a restart. It had
+  16 minutes of movement below 55 km/h, not the 30 minutes planned; M5 brings the next drive.
+- **Open:** the range given to apps may differ from the one on the instrument panel. Compare both at the same moment on the
+  next drive. Until then no alert may depend on range; low fuel uses the level.
 - The core tests cover units, ageing, computed values, both fuel units, failing sources and every scenario.
 - On emulators with API 33 and 35: values follow the car, the service goes on behind other apps and ends a minute after the
   ignition, driving blocks the setup screen, and refusing everything leaves a working app that says what is missing.
 - Found and fixed on API 35: opening the setup screen from the driving screen crashed. The driving screen lives on a virtual
   display of Google's host, and Android 15 allows no other activity there. **Open screens from the app's own context.**
-- "Vehicle" also shows speed, so that it can be compared with the dial. M5 decides whether it stays.
+- "Vehicle" also shows speed, so that it can be compared with the dial. M5 decides whether it stays, and
+  whether to use the speed of the dial.
 - The demo is chosen in the setup screen and is forgotten when the app ends.
 - Left out until a screen needs them: engine speed, odometer and tyre pressure, which this car doesn't offer.
 - Not tested: Android older than 13, portrait, a restart of the car service.

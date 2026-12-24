@@ -3,7 +3,7 @@
 What only a real car can answer. Emulator results don't count here.
 
 **Status: run on 24 December 2026 with 0.1.1 and 0.1.2. Everything passed except the adapter, which the car refuses.**
-Next: the [drive with 0.2.0](#live-data-020).
+The [drive with 0.2.0](#live-data-020) passed the same day.
 The result columns below are empty for the next car.
 
 > [!WARNING]
@@ -47,12 +47,19 @@ The check for M3. It needs a drive of about 30 minutes, with **a passenger** who
 
 | # | Do | Expected | Result |
 |---|---|---|---|
-| 11 | Parked: open **Canopy**, tap **Set up**, then **Allow access**, and allow all three questions | "Allowed" everywhere. Under "Now": speed, outside temperature, fuel and range | |
-| 12 | Compare fuel, range and outside temperature with the car's own displays | The same, give or take rounding | |
-| 13 | Drive with **Canopy** open. Compare speed with the dial a few times, at steady speed | It follows within about a second. The dial may show a few km/h more: carmakers build it that way | |
-| 14 | Open the map for a few minutes, then return to **Canopy** | Values are there at once | |
-| 15 | Park and **leave the ignition on**. Open **Canopy Check** and photograph "Last drive" | Time moving, speed updates per second, longest gap, top speed, gears seen | |
-| 16 | Switch the ignition off, wait, and start again after some minutes. Open **Canopy** | Values are back within 15 seconds | |
+| 11 | Parked: open **Canopy**, tap **Set up**, then **Allow access**, and allow all three questions | "Allowed" everywhere. Under "Now": speed, outside temperature, fuel and range | Passed: all four values appear |
+| 12 | Compare fuel, range and outside temperature with the car's own displays | The same, give or take rounding | In step, says the owner. One photo differs in range, see below |
+| 13 | Drive with **Canopy** open. Compare speed with the dial a few times, at steady speed | It follows within about a second. The dial may show a few km/h more: carmakers build it that way | In step, says the owner |
+| 14 | Open the map for a few minutes, then return to **Canopy** | Values are there at once | Passed |
+| 15 | Park and **leave the ignition on**. Open **Canopy Check** and photograph "Last drive" | Time moving, speed updates per second, longest gap, top speed, gears seen | 15 min 59 s moving, **9.0 updates per second**, longest gap **0.2 s**, top speed 53 km/h, gears 1 to 6 |
+| 16 | Switch the ignition off, wait, and start again after some minutes. Open **Canopy** | Values are back within 15 seconds | Values came back. The time wasn't measured |
+
+**Also seen**
+- The car also offers the speed of its dial (`PERF_VEHICLE_SPEED_DISPLAY`). Whether it differs from the measured speed while
+  moving isn't known.
+- **Open: range.** The instrument panel showed 170 km in one photo, and the car gave apps 155.5 km in another, both parked at
+  15 °C. The photos carry no time, so they may be from different moments, or the panel may calculate differently.
+- Not covered: motorway speed. The drive stayed below 55 km/h.
 
 ## Report
 
