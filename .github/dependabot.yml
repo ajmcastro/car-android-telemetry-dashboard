@@ -7,6 +7,9 @@ updates:
     groups:
       gradle:
         patterns: ['*']
+    ignore:
+      # Kept at the version the Car App Library was built with. Change it together with that library.
+      - dependency-name: androidx.fragment:fragment
   - package-ecosystem: github-actions
     directory: /
     schedule:

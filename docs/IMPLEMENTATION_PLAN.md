@@ -488,7 +488,7 @@ secret or personal data is in the repository.
 - Compose and the other libraries enter the version catalog with the first code that uses them.
 - The screen uses the older header calls: the new `Header` needs Car API 7, and the car's level is read in M2.
 - All checks pass on GitHub.
-- **Open:** private vulnerability reporting, which `SECURITY.md` points to, must be switched on in the repository settings.
+- Private vulnerability reporting, which `SECURITY.md` points to, is switched on.
 
 ### M2 — First contact with the car
 
