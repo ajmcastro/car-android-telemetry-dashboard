@@ -4,7 +4,7 @@
 weather and short driver alerts while driving, and a full telemetry dashboard while parked. First target: a 2026 Mazda CX-5 with Google
 built-in, installed through Google Play internal testing.
 
-**Status: M1 and M2 done, M3 not started.** Milestones start only when the owner says so, one at a time, and each ends
+**Status: M1 and M2 done, M3 built and waiting for its drive.** Milestones start only when the owner says so, one at a time, and each ends
 with something that can be run and reviewed.
 
 **Changed after the car test of 24 December 2026:** the Mazda refuses the OBD adapter, so version 1 uses the car's own data.
@@ -138,7 +138,7 @@ documents, not from code.
 | `PollScheduler`: most overdue first, several values per request | `PollScheduler` | M9 |
 | `Signal`, `TelemetryHub`: units, age, quality, computed values | `Signal`, `TelemetryHub` | Ported |
 | Car profiles in JSON | Same format | M9 |
-| `SimulatedCar` | Mock source | Ported, with the signals this car offers |
+| `SimulatedCar` | Mock source | The same drive, with the signals this car offers |
 | `SimulatedAdapter` | Test transport | M9 |
 | Alert design: hold, raise, cool down, clear | `DriverInsightsEngine` | Built from the design |
 | Cockpit principles | Parked dashboard | Adapted to Compose and car touch targets |
@@ -194,14 +194,15 @@ Two Gradle modules. The split makes the compiler enforce that the logic has no A
 
 ```
 core/                              pure Kotlin/JVM
+  domain/                          TelemetryHub, CarValue (units of the car)
   domain/model/                    Signal, Reading, TelemetrySnapshot, Weather, Insight
-  domain/repository/               TelemetryRepository, WeatherRepository, LocationSource
+  domain/repository/               TelemetryRepository, TelemetrySource, WeatherRepository, LocationSource
   domain/insights/                 DriverInsightsEngine, rules, thresholds
   obd/                             AdapterCommand, ObdTransport (the rest in M9)
   probe/                           report of the probe screen
-  simulator/                       SimulatedCar
+  simulator/                       SimulatedCar, MockTelemetrySource
 app/                               Android Automotive application
-  src/main/     data/telemetry/    CarPropertyTelemetrySource, MockTelemetrySource
+  src/main/     data/telemetry/    Telemetry, CarPropertyTelemetrySource, TelemetryService
                 data/weather/      OpenMeteoWeatherRepository
                 data/location/     vehicle position
                 data/history/      Room database, TripRecorder
@@ -234,7 +235,7 @@ Mock data is never mixed with real data, and is always labelled **DEMO** on scre
 | App open, parked or driving | Telemetry, weather and insights run |
 | Another app in front | Continues in a foreground service (`location`) with a visible notification |
 | Restrictions begin while the dashboard is open | The system covers it; the app stops drawing. Recording and alerts continue |
-| Ignition off | The trip closes and the service stops |
+| Ignition off, or no data, for a minute | The trip closes and the service stops |
 | Car starts | **Nothing starts by itself** in version 1: the driver opens the app |
 
 ---
@@ -274,6 +275,9 @@ size under 1,000 means litres. The rule has a test, and without a tank size no f
 - Speed changes on screen within a second of the dial. How often the car reports it: **to verify in M3** 🚗.
 - Data is back within 15 s of a restart, without a touch 🚗.
 - Old values turn grey and show their age. They never look live.
+
+The car reports most values only when they change. The app therefore asks again: speed every second, the rest every five.
+A value counts as old when the car no longer confirms it: speed after 3 s, the rest after 15 s.
 
 ---
 
@@ -409,14 +413,15 @@ image older than API 33.
 | `BLUETOOTH_CONNECT` | Adapter test in `personal` | API 31+; asked while parked |
 | `BLUETOOTH_SCAN` | Finding the adapter | API 31+, `neverForLocation` |
 | `BLUETOOTH`, `BLUETOOTH_ADMIN` | The same on API 29–30 | `maxSdkVersion=30` |
-| `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` | Weather here and ahead | Works with coarse only. No background location |
+| `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` | Weather here and ahead; on Android 14 and newer also the service below | Works with coarse only. No background location |
 | `INTERNET`, `ACCESS_NETWORK_STATE` | Forecast | |
-| `FOREGROUND_SERVICE` and its `LOCATION` type | Recording with another app in front | Declared in Play Console |
-| `POST_NOTIFICATIONS` | Imminent alerts | API 33+; optional |
+| `FOREGROUND_SERVICE` and its `LOCATION` type | Listening with another app in front | Declared in Play Console |
+| `POST_NOTIFICATIONS` | The notice of that service, imminent alerts | API 33+; optional |
 | Car permissions in [5.1](#51-where-each-signal-comes-from) | Vehicle data | Each optional |
 
 Every permission can be refused, and the app keeps working with what is left. Each one enters the manifest together with
-the feature that uses it. In 0.1, `store` has none and `personal` has those of the probe screen.
+the feature that uses it. In 0.2, both flavours have
+those for vehicle data and the service; `personal` also has those of the probe screen.
 
 ### 8.3 Secrets and privacy
 
@@ -434,7 +439,7 @@ the feature that uses it. In 0.1, `store` has none and `personal` has those of t
 |---|---|---|---|---|
 | ✅ | [M1](#m1--project-setup-and-open-source-baseline) Setup and OSS baseline | Clone, build and launch an empty template app | S | |
 | ✅ | [M2](#m2--first-contact-with-the-car) First contact with the car | Know what this Mazda allows | S | 🚗 |
-| ⬜ | [M3](#m3--domain-and-telemetry) Domain and telemetry | Receive live or simulated signals | M | 🚗 |
+| 🔶 | [M3](#m3--domain-and-telemetry) Domain and telemetry | Receive live or simulated signals | M | 🚗 |
 | ⬜ | [M4](#m4--weather-and-insights) Weather and insights | Get correct alerts from vehicle and weather data | M | |
 | ⬜ | [M5](#m5--driving-ui) Driving UI | Use the app while driving | M | 🚗 |
 | ⬜ | [M6](#m6--parked-dashboard) Parked dashboard | Explore everything while parked | L | 🚗 |
@@ -538,6 +543,17 @@ secret or personal data is in the repository.
 - Properties change in the app when changed in the emulator's vehicle controls, on API 33 and 35.
 - With every permission refused the app still works and says what is missing.
 - 🚗 Speed, temperature, fuel and range match the dials on a 30-minute drive; the rate of speed updates is written down.
+
+**State on 24 December 2026: built as 0.2.0, waiting for the [drive](CAR_TEST.md#live-data-020)**
+- The core tests cover units, ageing, computed values, both fuel units, failing sources and every scenario.
+- On emulators with API 33 and 35: values follow the car, the service goes on behind other apps and ends a minute after the
+  ignition, driving blocks the setup screen, and refusing everything leaves a working app that says what is missing.
+- Found and fixed on API 35: opening the setup screen from the driving screen crashed. The driving screen lives on a virtual
+  display of Google's host, and Android 15 allows no other activity there. **Open screens from the app's own context.**
+- "Vehicle" also shows speed, so that it can be compared with the dial. M5 decides whether it stays.
+- The demo is chosen in the setup screen and is forgotten when the app ends.
+- Left out until a screen needs them: engine speed, odometer and tyre pressure, which this car doesn't offer.
+- Not tested: Android older than 13, portrait, a restart of the car service.
 
 ### M4 — Weather and insights
 

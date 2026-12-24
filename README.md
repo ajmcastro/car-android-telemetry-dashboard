@@ -4,12 +4,13 @@
 built-in (Android Automotive OS).
 
 > [!NOTE]
-> **Status: early development.** The app opens one driving screen without data, and a parked screen,
-> **Canopy Check**, that shows what your car allows. Nothing below under "What it will do" exists yet. Progress is in the [implementation plan](docs/IMPLEMENTATION_PLAN.md).
+> **Status: early development.** The driving screen shows live vehicle data, or a simulated drive. Weather, alerts, the parked
+> dashboard and trips don't exist yet. **Canopy Check**, a parked screen, shows what your car allows. Progress is in the
+> [implementation plan](docs/IMPLEMENTATION_PLAN.md).
 
 > [!IMPORTANT]
-> Canopy Drive is **advisory only**. It doesn't replace your car's instruments or warnings. It will only read from the
-> car, never write to it.
+> Canopy Drive is **advisory only**. It doesn't replace your car's instruments or warnings. It only reads from the
+> car, never writes to it.
 
 ## What it will do
 
@@ -19,7 +20,7 @@ built-in (Android Automotive OS).
 | **While parked** | Dashboard with the current drive, fuel, weather and trip history. The system blocks it when you drive |
 | **Smart alerts** | Possible ice, heavy rain or snow ahead, strong gusts, fog, low fuel |
 | **Vehicle data** | Speed, gear, outside temperature, fuel and range, from the car itself. No extra hardware |
-| **No car needed** | A simulated car will run the whole app on the emulator |
+| **No car needed** | A simulated car runs the app on the emulator |
 | **Private** | No account, no analytics, no server of ours. See [PRIVACY.md](PRIVACY.md) |
 
 The first target is the 2026 Mazda CX-5. Its head unit refused an OBD Bluetooth adapter, so engine data
@@ -54,7 +55,8 @@ Two flavours exist because Google doesn't allow a weather app to have a rich par
 ./gradlew installPersonalDebug
 ```
 
-3. Open **Canopy** from the app grid.
+3. Open **Canopy** from the app grid. **Set up** asks for access to vehicle data and offers simulated drives, which need
+   no vehicle data at all.
 
 The screen is drawn by Google's Automotive App Host. If the emulator asks for it, it needs to be installed or updated.
 

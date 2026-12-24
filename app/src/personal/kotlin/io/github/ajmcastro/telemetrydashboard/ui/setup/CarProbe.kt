@@ -18,6 +18,8 @@ import io.github.ajmcastro.telemetrydashboard.carapp.CarAppHost
 import io.github.ajmcastro.telemetrydashboard.probe.Finding
 import io.github.ajmcastro.telemetrydashboard.probe.ProbeReport
 import io.github.ajmcastro.telemetrydashboard.probe.ProbeSection
+import io.github.ajmcastro.telemetrydashboard.telemetry
+import java.util.Locale
 
 /**
  * Reads what this car offers to an ordinary app. The report is in English only, so that results from different cars can
@@ -26,7 +28,20 @@ import io.github.ajmcastro.telemetrydashboard.probe.ProbeSection
 class CarProbe(private val context: Context) {
     private val packages = context.packageManager
 
-    fun report(): ProbeReport = ProbeReport(listOf(system(), templates(), vehicle(), bluetooth(), surroundings()))
+    fun report(): ProbeReport = ProbeReport(listOf(lastDrive(), system(), templates(), vehicle(), bluetooth(), surroundings()))
+
+    /** Collected while driving, when this screen is blocked. */
+    private fun lastDrive(): ProbeSection {
+        val drive = context.telemetry.lastDrive
+            ?: return ProbeSection("Last drive", listOf(Finding("Recorded", "Nothing yet. Open Canopy before driving")))
+        return ProbeSection("Last drive", listOf(
+            Finding("Time moving", "${drive.movingSeconds / 60} min ${drive.movingSeconds % 60} s"),
+            Finding("Speed updates", "%.1f per second".format(Locale.ROOT, drive.speedUpdatesPerSecond)),
+            Finding("Longest gap", "%.1f s".format(Locale.ROOT, drive.longestSpeedGapMillis / 1000.0)),
+            Finding("Top speed", "%.0f km/h".format(Locale.ROOT, drive.topSpeed)),
+            Finding("Gears seen", drive.gears.joinToString(", ").ifEmpty { "None" }),
+        ))
+    }
 
     private fun system(): ProbeSection {
         val screen = context.resources.displayMetrics
@@ -154,6 +169,7 @@ class CarProbe(private val context: Context) {
             Property("Model", VehiclePropertyIds.INFO_MODEL, INFO),
             Property("Model year", VehiclePropertyIds.INFO_MODEL_YEAR, INFO),
             Property("Speed", VehiclePropertyIds.PERF_VEHICLE_SPEED, SPEED, " m/s"),
+            Property("Speed on the dial", VehiclePropertyIds.PERF_VEHICLE_SPEED_DISPLAY, SPEED, " m/s"),
             Property("Engine speed", VehiclePropertyIds.ENGINE_RPM, ENGINE, " rpm"),
             Property("Gear selector", VehiclePropertyIds.GEAR_SELECTION, POWERTRAIN),
             Property("Current gear", VehiclePropertyIds.CURRENT_GEAR, POWERTRAIN),

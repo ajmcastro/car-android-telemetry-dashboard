@@ -3,6 +3,7 @@
 What only a real car can answer. Emulator results don't count here.
 
 **Status: run on 24 December 2026 with 0.1.1 and 0.1.2. Everything passed except the adapter, which the car refuses.**
+Next: the [drive with 0.2.0](#live-data-020).
 The result columns below are empty for the next car.
 
 > [!WARNING]
@@ -39,6 +40,19 @@ the exact words either way: a refusal is a result too.
 | 8 | Leave **Canopy Check** open and drive off | The car covers it with its own message | |
 | 9 | Open **Canopy** while moving | It opens and stays usable | |
 | 10 | Stop and park | **Canopy Check** can be used again | |
+
+## Live data (0.2.0)
+
+The check for M3. It needs a drive of about 30 minutes, with **a passenger** who does everything on the screen.
+
+| # | Do | Expected | Result |
+|---|---|---|---|
+| 11 | Parked: open **Canopy**, tap **Set up**, then **Allow access**, and allow all three questions | "Allowed" everywhere. Under "Now": speed, outside temperature, fuel and range | |
+| 12 | Compare fuel, range and outside temperature with the car's own displays | The same, give or take rounding | |
+| 13 | Drive with **Canopy** open. Compare speed with the dial a few times, at steady speed | It follows within about a second. The dial may show a few km/h more: carmakers build it that way | |
+| 14 | Open the map for a few minutes, then return to **Canopy** | Values are there at once | |
+| 15 | Park and **leave the ignition on**. Open **Canopy Check** and photograph "Last drive" | Time moving, speed updates per second, longest gap, top speed, gears seen | |
+| 16 | Switch the ignition off, wait, and start again after some minutes. Open **Canopy** | Values are back within 15 seconds | |
 
 ## Report
 

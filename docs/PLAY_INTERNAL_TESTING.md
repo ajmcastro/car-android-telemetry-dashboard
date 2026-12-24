@@ -64,6 +64,17 @@ Google must have verified your identity first.
 
 The first link can take several hours to work.
 
+### If Play asks about foreground services
+
+From 0.2.0 the app keeps reading the car while another app is in front, so Play Console may ask for a declaration under
+**Monitor and improve > App content**. Suggested answers:
+
+- Type: **Location**. If none of the listed uses fits, choose the free text.
+- Use: *"Shows the driver live vehicle data (speed, outside temperature, fuel, range) and goes on while the navigation app is
+  in front. The user starts it by opening the app, sees a notification and can stop it there. It ends by itself after the
+  ignition is switched off."*
+- If a video is required: a screen recording of the emulator is enough to show opening the app, the notification and Stop.
+
 ## 5. Install in the car
 
 **Searching doesn't work.** Google Play leaves internal tests out of its search results. Install from the app's own page:

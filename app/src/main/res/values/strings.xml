@@ -6,5 +6,42 @@
     <string name="now_weather_title">Weather</string>
     <string name="now_weather_none">No forecast yet</string>
     <string name="now_vehicle_title">Vehicle</string>
-    <string name="now_vehicle_none">Not connected</string>
+
+    <string name="vehicle_speed" translatable="false">%1$d km/h</string>
+    <string name="vehicle_outside">Outside %1$d °C</string>
+    <string name="vehicle_fuel">Fuel %1$d L</string>
+    <string name="vehicle_range">Range %1$d km</string>
+    <string name="vehicle_lost">Data interrupted</string>
+    <string name="vehicle_not_allowed">Access needed. Park and open Set up</string>
+    <string name="vehicle_unavailable">This car offers no data</string>
+    <string name="vehicle_connecting">Connecting…</string>
+    <string name="vehicle_demo" translatable="false">DEMO · %1$s</string>
+    <string name="setup_open">Set up</string>
+    <string name="setup_title">Canopy setup</string>
+    <string name="setup_intro">Choose what Canopy may read. The car is only read, never changed, and nothing leaves it.</string>
+    <string name="setup_access">Access</string>
+    <string name="setup_allow">Allow access</string>
+    <string name="setup_settings">Open Android settings</string>
+    <string name="setup_speed">Speed</string>
+    <string name="setup_speed_hint">Android asks about location, because it counts speed as location.</string>
+    <string name="setup_fuel">Fuel and range</string>
+    <string name="setup_background">Go on behind other apps</string>
+    <string name="setup_background_hint">Android ties this to the approximate location.</string>
+    <string name="setup_notification">Notification while listening</string>
+    <string name="setup_yes">Allowed</string>
+    <string name="setup_no">Not allowed</string>
+    <string name="setup_refused">Android doesn\'t ask again after two refusals. You can still allow it in the settings.</string>
+    <string name="setup_source">Data source</string>
+    <string name="setup_source_hint">The simulated drives need no car. They end when the app ends.</string>
+    <string name="setup_car">My car</string>
+    <string name="setup_demo_normal">Demo: normal drive</string>
+    <string name="setup_demo_freezing">Demo: frost</string>
+    <string name="setup_demo_low_fuel">Demo: low fuel</string>
+    <string name="setup_demo_dropped">Demo: data drops out</string>
+    <string name="setup_now">Now</string>
+    <string name="setup_close">Close</string>
+    <string name="service_channel">Vehicle data</string>
+    <string name="service_title">Canopy is reading the car</string>
+    <string name="service_text">It stops by itself after the drive</string>
+    <string name="service_stop">Stop</string>
 </resources>

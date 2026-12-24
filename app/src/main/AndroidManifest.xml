@@ -9,6 +9,19 @@
         android:name="android.software.car.templates_host"
         android:required="true" />
 
+    <!-- The car's own values. They are only read. -->
+    <uses-permission android:name="android.car.permission.CAR_INFO" />
+    <uses-permission android:name="android.car.permission.CAR_POWERTRAIN" />
+    <uses-permission android:name="android.car.permission.CAR_EXTERIOR_ENVIRONMENT" />
+    <uses-permission android:name="android.car.permission.CAR_SPEED" />
+    <uses-permission android:name="android.car.permission.CAR_ENERGY" />
+
+    <!-- Listening goes on while another app is in front. Android 14 ties this to the location permission. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- Declared as optional so that Google Play leaves out no car. -->
     <uses-feature
         android:name="android.hardware.wifi"
@@ -23,7 +36,12 @@
         android:name="android.hardware.screen.landscape"
         android:required="false" />
 
+    <uses-feature
+        android:name="android.hardware.location"
+        android:required="false" />
+
     <application
+        android:name=".CanopyApp"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
@@ -37,6 +55,23 @@
         <meta-data
             android:name="androidx.car.app.minCarApiLevel"
             android:value="1" />
+
+        <uses-library
+            android:name="android.car"
+            android:required="false" />
+
+        <service
+            android:name=".data.telemetry.TelemetryService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
+        <!-- Not distractionOptimized: the system must block it while driving. -->
+        <activity
+            android:name=".ui.setup.SetupActivity"
+            android:exported="false"
+            android:label="@string/setup_title"
+            android:launchMode="singleTask"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
 
         <!-- Exported without a permission, as the library requires. createHostValidator checks who connects. -->
         <service
