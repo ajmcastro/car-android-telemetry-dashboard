@@ -252,7 +252,7 @@ Mock data is never mixed with real data, and is always labelled **DEMO** on scre
 | Signal | OBD PID | Native fallback | App permission for the fallback |
 |---|---|---|---|
 | Speed | `0D` | `PERF_VEHICLE_SPEED` | `CAR_SPEED`, asked at run time |
-| Engine speed | `0C` | `ENGINE_RPM` | `CAR_ENGINE_DETAILED_3P`, run time, **may not exist in the car** |
+| Engine speed | `0C` | `ENGINE_RPM` | `CAR_ENGINE_DETAILED_3P`, run time, **not on this car** |
 | Coolant temperature | `05`, `67` | None for ordinary apps | – |
 | Engine load | `04` | None | – |
 | System voltage | `42`, or `ATRV` at the socket | None | – |
@@ -261,8 +261,8 @@ Mock data is never mixed with real data, and is always labelled **DEMO** on scre
 | Fuel rate | `5E`, `9D` | None | – |
 | Hybrid battery charge, current | `5B`, `9A` | None planned | – |
 | Outside temperature | Not on this car | `ENV_OUTSIDE_TEMPERATURE` | `CAR_EXTERIOR_ENVIRONMENT`, normal |
-| Odometer | `A6` | `PERF_ODOMETER` | `CAR_MILEAGE_3P`, run time, may not exist |
-| Tyre pressure | Not standard OBD | `TIRE_PRESSURE` | `CAR_TIRES_3P`, run time, may not exist |
+| Odometer | `A6` | `PERF_ODOMETER` | `CAR_MILEAGE_3P`, run time, not on this car |
+| Tyre pressure | Not standard OBD | `TIRE_PRESSURE` | `CAR_TIRES_3P`, run time, not on this car |
 
 The app asks both the car and the adapter what they support. A signal that isn't available has no card, instead of a
 card with a dash.
@@ -520,9 +520,13 @@ secret or personal data is in the repository.
 - Name: no app called exactly Canopy Drive on Google Play in Portugal or the US; many contain "Canopy". The
   owner searched TMview for Canopy Drive and found nothing. This is a search, not legal advice.
 - Version 0.1.0 is on the internal testing track (24 December 2026). Play's device catalogue lists two Mazda Connect
-  units as supported: Android 13 (API 33), 1080 x 1920 px, 160 dpi, 8 GB memory. The probe confirms which one, and which
-  way round the screen is.
-- **Open:** installing it in the car, and every 🚗 check. No adapter has been tried with this app yet.
+  units as supported: Android 13 (API 33), 160 dpi, 8 GB memory. The screen is landscape, 1920 x 1080 px.
+- **In the car, 24 December 2026:** install, template screen and driving block work. The car offers most native values, but
+  no engine speed, odometer or tyre pressure ([results](CAR_TEST.md#report)).
+- **Open:** pairing with the MX+. The app finds it, then pairing fails. The cause is unknown. The car showed no pairing
+  question, neither on screen nor in the notifications. 0.1.2 reports the reason and can also try without pairing.
+- Fuel comes in litres from this car, not in millilitres. M3 must compare it with the tank size before showing it.
+- The car's Bluetooth settings may list only some kinds of devices, so pairing has to start in the app.
 - **Fixed in 0.1.1**, found on an Android 13 emulator with the Mazda's resolution: the probe reported every vehicle value
   as unknown, because Android 13 hides who defines a permission. And a Bluetooth search went on after driving off, because
   Android 13 only pauses a covered screen. Work now ends on the car's own driving signal. **Test on API 33 and 35.**

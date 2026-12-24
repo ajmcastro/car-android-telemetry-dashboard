@@ -26,6 +26,24 @@ class ProbeReport(sections: List<ProbeSection>) {
         fun looksLikeAdapter(name: String?): Boolean = name != null && adapterName.containsMatchIn(name)
 
         /** Names of phones often hold the owner's name, so only names of adapters are shown. */
-        fun deviceName(name: String?): String = if (looksLikeAdapter(name)) name!! else "Other device"
+        fun deviceName(name: String?): String =
+            if (looksLikeAdapter(name)) name!!.replace(serialNumber, "") else "Other device"
+
+        /** Many adapters end their name with part of their serial number. */
+        private val serialNumber = Regex("""\s+\d{4,}$""")
+
+        /** Android's hidden code for why pairing ended. */
+        fun pairingProblem(code: Int): String = when (code) {
+            1 -> "not confirmed, or wrong PIN"
+            2 -> "the adapter refused"
+            3 -> "cancelled or not confirmed in the car"
+            4 -> "the adapter didn't answer"
+            5 -> "the car was still searching"
+            6 -> "nobody confirmed in time"
+            7 -> "too many attempts, wait a minute"
+            8 -> "the adapter cancelled"
+            9 -> "the pairing was removed"
+            else -> "no reason given"
+        } + " (code $code)"
     }
 }

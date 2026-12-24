@@ -2,7 +2,8 @@
 
 What only a real car can answer. Emulator results don't count here.
 
-**Status: not run yet.**
+**Status: first run on 24 December 2026 with 0.1.1. Everything passed except pairing with the adapter, which is still open.**
+The result columns below are for the next run, with 0.1.2.
 
 > [!WARNING]
 > Do the parked part with the car standing still in a safe place. In the driving part, **a passenger** operates and looks
@@ -10,8 +11,8 @@ What only a real car can answer. Emulator results don't count here.
 
 ## Before you start
 
-- Canopy Drive is installed from Google Play ([guide](PLAY_INTERNAL_TESTING.md)). The report says version **0.1.1** or newer:
-  0.1.0 shows wrong results on Android 13.
+- Canopy Drive is installed from Google Play ([guide](PLAY_INTERNAL_TESTING.md)). The report says version **0.1.2** or newer:
+  it says why pairing failed.
 - The adapter is plugged into the OBD socket. Disconnect it from phones first: it serves one device at a time.
 - The ignition is on. In a closed garage, don't run the engine.
 
@@ -24,7 +25,8 @@ What only a real car can answer. Emulator results don't count here.
 | 3 | Tap **Allow access** and allow what you agree with | Questions about nearby devices and car data. Also about location, because Android counts vehicle speed as location | |
 | 4 | Tap **Read again** and photograph every section | Values, or a reason why not. **Allow access** stays visible if the car doesn't know every permission | |
 | 5 | Press the adapter's button, then tap **Search** | The adapter is listed within about 12 seconds | |
-| 6 | Tap **Pair**, and confirm in the car if asked | "Paired" | |
+| 6 | Tap **Pair**. Then look for a question on screen **and behind the bell icon**, and confirm it within 20 seconds | "Paired" | |
+| 6b | If it fails: note the reason, then tap **Test without pairing** | "Insecure link open", or a reason | |
 | 7 | Tap **Test** | "Secure link open", followed by the adapter's name and a voltage | |
 
 If step 5 or 6 fails, try pairing in the car's own Bluetooth settings, then come back and tap **Read again**. Write down
@@ -43,15 +45,21 @@ the exact words either way: a refusal is a result too.
 The report leaves out Bluetooth addresses, the odometer value and names of devices that aren't adapters. Still, look at a
 photo before you publish it: it may show other parts of the car's screen.
 
-| | Result |
+| | Result, 24 December 2026, version 0.1.1 |
 |---|---|
-| Date, car and model year | |
-| Android and Car API level | |
-| App area and density | |
-| Native values offered | |
-| Adapter link | |
+| Car | Mazda CX-5, reports model year 2025. Head unit: Panasonic Mazda Connect |
+| Android and Car API level | Android 13 (API 33), security patch January 2026. Car API level 8 |
+| App area and density | 1920 x 940 px, landscape, 160 dpi |
+| Install | From Play internal testing, started on the Play website |
+| Native values offered | Speed, gear selector, current gear, ignition, outside temperature (0.25 °C steps), night mode, fuel level, range, make, model, year |
+| Not offered | Engine speed, odometer, tyre pressure |
+| Fuel level | About 17 with a range of 179.5 km: **litres**, although Android defines millilitres |
+| While driving | Canopy Check is blocked and returns after parking. Canopy shows its two lines |
+| Adapter | Found by the app's search. **Pairing failed**, reason unknown, and the car showed no pairing question, also not behind the bell icon. The car's own Bluetooth settings don't list it |
+| Not recorded | Bluetooth and weather sections of the report |
 
 ## Decision
 
-*Open.* Go with the OBDLink MX+, or take a
+*Open*, until 0.1.2 has shown why pairing fails. Without the adapter, the native values already cover speed,
+temperature, fuel, range and gear. Go with the OBDLink MX+, or take a
 [fallback](IMPLEMENTATION_PLAN.md#12-the-bluetooth-link-from-the-head-unit-is-unproven).

@@ -99,12 +99,16 @@ class ProbeActivity : ComponentActivity() {
         }
     }
 
-    private fun useAdapter(row: AdapterRow) = start {
+    private fun useAdapter(row: AdapterRow, action: AdapterAction) = start {
         val device = devices.getValue(row.key)
         update(row.key, busy = true, result = null)
         var result: String? = null
         try {
-            result = if (row.paired) probe.test(device) else probe.pair(device)
+            result = when (action) {
+                AdapterAction.PAIR -> probe.pair(device)
+                AdapterAction.TEST -> probe.test(device)
+                AdapterAction.TEST_UNPAIRED -> probe.testUnpaired(device)
+            }
         } finally {
             show(device)
             update(row.key, busy = false, result = result)

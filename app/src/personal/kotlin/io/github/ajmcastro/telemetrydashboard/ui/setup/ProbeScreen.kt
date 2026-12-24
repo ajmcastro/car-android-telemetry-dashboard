@@ -31,6 +31,8 @@ import io.github.ajmcastro.telemetrydashboard.R
 import io.github.ajmcastro.telemetrydashboard.probe.Finding
 import io.github.ajmcastro.telemetrydashboard.probe.ProbeReport
 
+enum class AdapterAction { PAIR, TEST, TEST_UNPAIRED }
+
 data class AdapterRow(
     /** Never shown: it is the Bluetooth address. */
     val key: String,
@@ -61,7 +63,7 @@ fun ProbeScreen(
     onAllow: () -> Unit,
     onRefresh: () -> Unit,
     onSearch: () -> Unit,
-    onAdapter: (AdapterRow) -> Unit,
+    onAdapter: (AdapterRow, AdapterAction) -> Unit,
     onClose: () -> Unit,
 ) {
     Column(
@@ -107,7 +109,7 @@ fun ProbeScreen(
 }
 
 @Composable
-private fun AdapterCard(state: ProbeState, onSearch: () -> Unit, onAdapter: (AdapterRow) -> Unit) {
+private fun AdapterCard(state: ProbeState, onSearch: () -> Unit, onAdapter: (AdapterRow, AdapterAction) -> Unit) {
     val busy = state.searching || state.adapters.any { it.busy }
     Card(stringResource(R.string.probe_adapter)) {
         Text(
@@ -120,12 +122,24 @@ private fun AdapterCard(state: ProbeState, onSearch: () -> Unit, onAdapter: (Ada
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(row.name, color = MaterialTheme.colorScheme.onSurface, fontSize = body)
+                    if (row.busy) {
+                        Text(
+                            stringResource(R.string.probe_busy),
+                            color = MaterialTheme.colorScheme.primary, fontSize = body, lineHeight = 32.sp,
+                        )
+                    }
                     row.result?.let {
                         Text(it, color = MaterialTheme.colorScheme.primary, fontSize = body, lineHeight = 32.sp)
                     }
                 }
-                val label = if (row.paired) R.string.probe_test else R.string.probe_pair
-                Primary(if (row.busy) "…" else stringResource(label), enabled = !busy) { onAdapter(row) }
+                if (row.paired) {
+                    Primary(stringResource(R.string.probe_test), !busy) { onAdapter(row, AdapterAction.TEST) }
+                } else {
+                    Secondary(stringResource(R.string.probe_test_unpaired), !busy) {
+                        onAdapter(row, AdapterAction.TEST_UNPAIRED)
+                    }
+                    Primary(stringResource(R.string.probe_pair), !busy) { onAdapter(row, AdapterAction.PAIR) }
+                }
             }
         }
         state.note?.let { Text(it, color = MaterialTheme.colorScheme.onSurface, fontSize = body) }

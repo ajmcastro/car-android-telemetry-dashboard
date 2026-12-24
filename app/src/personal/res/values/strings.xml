@@ -10,6 +10,8 @@
     <string name="probe_search">Search</string>
     <string name="probe_searching">Searching…</string>
     <string name="probe_pair">Pair</string>
+    <string name="probe_busy">Working… If the car asks to pair, confirm it. The question may be hidden behind the bell icon.</string>
+    <string name="probe_test_unpaired">Test without pairing</string>
     <string name="probe_test">Test</string>
     <string name="probe_adapter_hint">Plug in the adapter, switch the ignition on and press the adapter\'s button. Then search.</string>
 </resources>

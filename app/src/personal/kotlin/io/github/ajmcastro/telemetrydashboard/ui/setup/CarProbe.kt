@@ -160,7 +160,9 @@ class CarProbe(private val context: Context) {
             Property("Ignition", VehiclePropertyIds.IGNITION_STATE, POWERTRAIN),
             Property("Outside temperature", VehiclePropertyIds.ENV_OUTSIDE_TEMPERATURE, ENVIRONMENT, " °C"),
             Property("Night mode", VehiclePropertyIds.NIGHT_MODE, ENVIRONMENT),
-            Property("Fuel level", VehiclePropertyIds.FUEL_LEVEL, ENERGY, " ml"),
+            // Without a unit: the standard says millilitres, but the Mazda CX-5 answers in litres.
+            Property("Fuel level", VehiclePropertyIds.FUEL_LEVEL, ENERGY),
+            Property("Fuel tank size", VehiclePropertyIds.INFO_FUEL_CAPACITY, INFO),
             Property("Range", VehiclePropertyIds.RANGE_REMAINING, ENERGY, " m"),
             Property("Odometer", VehiclePropertyIds.PERF_ODOMETER, MILEAGE, private = true),
             Property("Tyre pressure", VehiclePropertyIds.TIRE_PRESSURE, TIRES, " kPa"),

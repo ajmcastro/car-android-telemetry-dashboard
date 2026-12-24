@@ -10,6 +10,8 @@
     <string name="probe_search">Procurar</string>
     <string name="probe_searching">A procurar…</string>
     <string name="probe_pair">Emparelhar</string>
+    <string name="probe_busy">A trabalhar… Se o carro pedir para emparelhar, confirme. A pergunta pode estar escondida no ícone do sino.</string>
+    <string name="probe_test_unpaired">Testar sem emparelhar</string>
     <string name="probe_test">Testar</string>
     <string name="probe_adapter_hint">Ligue o adaptador, ligue a ignição e prima o botão do adaptador. Depois procure.</string>
 </resources>

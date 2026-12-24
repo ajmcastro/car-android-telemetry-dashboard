@@ -59,25 +59,40 @@ class AdapterProbe(private val context: Context) {
 
     /** @return what happened, in words for the report. */
     suspend fun pair(device: BluetoothDevice): String {
+        bluetooth?.cancelDiscovery()
+        val start = SystemClock.elapsedRealtime()
+        var question = "the car asked nothing"
+        var problem = -1
         val states = callbackFlow {
             val receiver = receiver { intent ->
-                if (intent.device() == device) {
+                if (intent.device() != device) return@receiver
+                if (intent.action == BluetoothDevice.ACTION_PAIRING_REQUEST) {
+                    question = "the car asked, type ${intent.getIntExtra(BluetoothDevice.EXTRA_PAIRING_VARIANT, -1)}"
+                } else {
+                    problem = intent.getIntExtra(EXTRA_REASON, -1)
                     trySend(intent.getIntExtra(BluetoothDevice.EXTRA_BOND_STATE, BluetoothDevice.ERROR))
                 }
             }
-            register(receiver, BluetoothDevice.ACTION_BOND_STATE_CHANGED)
+            register(receiver, BluetoothDevice.ACTION_BOND_STATE_CHANGED, BluetoothDevice.ACTION_PAIRING_REQUEST)
             if (!device.createBond()) channel.close(IOException("refused"))
             awaitClose { context.unregisterReceiver(receiver) }
         }
+        val details = { "$question, after ${(SystemClock.elapsedRealtime() - start) / 1000} s" }
         return try {
             when (withTimeoutOrNull(PAIR_MS) { states.first { it != BluetoothDevice.BOND_BONDING } }) {
                 BluetoothDevice.BOND_BONDED -> "Paired"
-                null -> "No answer after ${PAIR_MS / 1000} s"
-                else -> "Pairing failed"
+                null -> "No result: ${details()}"
+                else -> "Pairing failed: ${ProbeReport.pairingProblem(problem)}; ${details()}"
             }
         } catch (e: IOException) {
             "The car refused to start pairing (${e.message})"
         }
+    }
+
+    /** The same as [test] for an adapter that isn't paired. Android allows it if the adapter doesn't insist. */
+    suspend fun testUnpaired(device: BluetoothDevice): String {
+        bluetooth?.cancelDiscovery()
+        return attempt(device, secure = false).let { result -> result.getOrElse { "Failed without pairing: ${result.reason()}" } }
     }
 
     /** Opens the serial link and asks the adapter who it is. Nothing is sent to the car. */
@@ -137,6 +152,9 @@ class AdapterProbe(private val context: Context) {
 
     private companion object {
         const val PAIR_MS = 60_000L
+
+        /** Hidden in Android's documentation, but sent since its first versions. */
+        const val EXTRA_REASON = "android.bluetooth.device.extra.REASON"
         const val LINK_MS = 15_000L
     }
 }

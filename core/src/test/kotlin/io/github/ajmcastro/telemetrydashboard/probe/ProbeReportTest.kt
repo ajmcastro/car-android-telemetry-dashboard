@@ -23,7 +23,8 @@ class ProbeReportTest {
 
     @Test
     fun `shows names of adapters only`() {
-        assertEquals("OBDLink MX+ 12345", ProbeReport.deviceName("OBDLink MX+ 12345"))
+        assertEquals("OBDLink MX+", ProbeReport.deviceName("OBDLink MX+ 12345"))
+        assertEquals("ELM327", ProbeReport.deviceName("ELM327"))
         assertEquals("Other device", ProbeReport.deviceName("Somebody's phone"))
         assertTrue(ProbeReport.looksLikeAdapter("OBDII"))
         assertFalse(ProbeReport.looksLikeAdapter(null))
