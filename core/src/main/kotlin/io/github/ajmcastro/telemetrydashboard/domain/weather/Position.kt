@@ -12,7 +12,7 @@ import kotlin.math.sqrt
 
 @Serializable
 data class Position(val latitude: Double, val longitude: Double) {
-    /** To two decimals, which is about 1 km. Nothing more exact is sent or stored. */
+    /** To two decimals, which is about 1 km. Nothing more exact is ever sent. */
     fun rounded() = Position(round(latitude * 100) / 100, round(longitude * 100) / 100)
 
     /** Kilometres, in a straight line. */

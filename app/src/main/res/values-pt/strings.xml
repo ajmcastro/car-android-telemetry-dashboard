@@ -75,6 +75,10 @@
     <string name="setup_location">Localização</string>
     <string name="setup_location_hint">Para a previsão. Só uma posição arredondada a cerca de 1 km segue para o serviço de meteorologia.</string>
     <string name="setup_location_hint_background">Para a previsão, arredondada a cerca de 1 km antes de ser enviada. O Android também a exige para o Canopy continuar por trás de outras apps.</string>
+    <string name="setup_sound">Som para um novo aviso</string>
+    <string name="setup_sound_hint">Dois tons suaves quando começa um aviso de meteorologia, também com o mapa à frente. Veja depois o sino do carro.</string>
+    <string name="setup_sound_on">Ligado</string>
+    <string name="setup_sound_off">Desligado</string>
     <string name="setup_places">Lugares</string>
     <string name="setup_places_hint">O Canopy obtém também a previsão para estes lugares. Ficam no carro, arredondados a cerca de 1 km.</string>
     <string name="setup_places_waiting">A posição ainda não é conhecida.</string>
@@ -105,4 +109,6 @@
     <string name="alert_channel">Avisos de meteorologia e do carro</string>
     <string name="ahead_water">Em frente fica o mar</string>
     <string name="alert_ahead_action">Prepare-se para abrandar</string>
+    <string name="dashboard_open">Painel</string>
+    <string name="vehicle_connected">Ligado</string>
 </resources>

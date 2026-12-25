@@ -12,6 +12,7 @@ import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import io.github.ajmcastro.telemetrydashboard.Extras
 import io.github.ajmcastro.telemetrydashboard.R
 import io.github.ajmcastro.telemetrydashboard.carapp.InsightNotifier
 import io.github.ajmcastro.telemetrydashboard.conditions
@@ -46,13 +47,15 @@ class TelemetryService : Service() {
             running = true
             // Weather and alerts go on as well.
             scope.launch {
-                val notifier = InsightNotifier(this@TelemetryService)
+                val notifier = InsightNotifier(this@TelemetryService, Extras.alertSound(applicationContext))
                 try {
                     conditions.insights.collect { notifier.update(it, telemetry.demo.value != null) }
                 } finally {
                     notifier.clear()
                 }
             }
+            scope.launch { Extras.whileListening(applicationContext) }
+            scope.launch { conditions.fix.collect {} } // Keeps it current for the line above.
             scope.launch {
                 telemetry.snapshots.awaitEnd()
                 stopSelf()

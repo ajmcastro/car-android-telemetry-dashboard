@@ -34,6 +34,14 @@
     </queries>
 
     <application>
+        <!-- Not distractionOptimized: the system must cover it while driving. -->
+        <activity
+            android:name=".ui.parked.DashboardActivity"
+            android:exported="false"
+            android:label="@string/dashboard_name"
+            android:launchMode="singleTask"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+
         <!-- Not distractionOptimized: the system must block it while driving. -->
         <activity
             android:name=".ui.setup.ProbeActivity"

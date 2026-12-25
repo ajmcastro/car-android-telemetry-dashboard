@@ -4,20 +4,23 @@
 built-in (Android Automotive OS).
 
 > [!NOTE]
-> **Status: early development.** The driving screens show the weather here and ahead, alerts and live vehicle
-> data, or a simulated drive. The parked dashboard and trips don't exist yet. **Canopy Check**, a parked screen, shows what your car allows. Progress is in the
-> [implementation plan](docs/IMPLEMENTATION_PLAN.md).
+> **Status: 0.9, almost 1.0.** Everything below works on the emulator. The driving screens have also passed drives in a real car; the
+> parked dashboard and trips are still to be tried there. Progress is in the [implementation plan](docs/IMPLEMENTATION_PLAN.md), and changes are in the
+> [changelog](CHANGELOG.md).
 
 > [!IMPORTANT]
 > Canopy Drive is **advisory only**. It doesn't replace your car's instruments or warnings. It only reads from the
 > car, never writes to it.
 
-## What it will do
+![The parked dashboard by night, with invented values](docs/images/overview-night.png)
+
+## What it does
 
 | | |
 |---|---|
 | **While driving** | Weather here and ahead, and short alerts, on Google's driver-safe templates |
 | **While parked** | Dashboard with the current drive, fuel, weather and trip history. The system blocks it when you drive |
+| **Trips** | Record themselves while the app runs, and stay in the car |
 | **Smart alerts** | Possible ice, heavy rain or snow ahead, strong gusts, fog, low fuel |
 | **Vehicle data** | Speed, gear, outside temperature, fuel and range, from the car itself. No extra hardware |
 | **No car needed** | A simulated car runs the app on the emulator |
@@ -25,6 +28,8 @@ built-in (Android Automotive OS).
 
 The first target is the 2026 Mazda CX-5. Its head unit refused an OBD Bluetooth adapter, so engine data
 is [planned for later](docs/IMPLEMENTATION_PLAN.md#m9--obd-adapter-later).
+
+How to use it: [user guide](docs/USER_GUIDE.md).
 
 ## Build it
 
@@ -68,10 +73,12 @@ In a real car, an app must come from Google Play to be usable while driving. The
 
 | Path | Content |
 |---|---|
-| `core/` | Pure Kotlin: signals, weather, alert rules, OBD. No Android, so it is tested in seconds |
+| `core/` | Pure Kotlin: signals, weather, alert rules, trips. No Android, so it is tested in seconds |
 | `app/` | The Android Automotive app |
 | `buildSrc/` | A check of driver distraction rules in every manifest that is built |
 | `docs/` | Plan and guides |
+
+How the parts fit together: [architecture guide](docs/ARCHITECTURE.md).
 
 ## Contributing
 

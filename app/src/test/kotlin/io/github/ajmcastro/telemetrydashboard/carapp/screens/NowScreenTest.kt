@@ -52,7 +52,7 @@ class NowScreenTest {
 
     @Test
     fun `shows the car's values`() = assertEquals(
-        "88 km/h · Outside 18 °C · Fuel 17 L · Range 180 km", vehicle(TelemetrySnapshot(Connection.CONNECTED, readings())),
+        "Outside 18 °C · Fuel 17 L · Range 180 km", vehicle(TelemetrySnapshot(Connection.CONNECTED, readings())),
     )
 
     @Test
@@ -60,6 +60,13 @@ class NowScreenTest {
         val some = readings() - Signal.SPEED + (Signal.RANGE to Reading(179.5, 60_000, Quality.STALE))
         assertEquals("Outside 18 °C · Fuel 17 L", vehicle(TelemetrySnapshot(Connection.CONNECTED, some)))
         assertEquals("Data interrupted", vehicle(TelemetrySnapshot(Connection.CONNECTED, readings(Quality.STALE))))
+    }
+
+    @Test
+    fun `the speed changes nothing, because the host holds back frequent updates`() {
+        val slow = readings() + (Signal.SPEED to Reading(12.0, 0, Quality.LIVE))
+        assertEquals(vehicle(TelemetrySnapshot(Connection.CONNECTED, readings())), vehicle(TelemetrySnapshot(Connection.CONNECTED, slow)))
+        assertEquals("Connected", vehicle(TelemetrySnapshot(Connection.CONNECTED, slow.filterKeys { it == Signal.SPEED })))
     }
 
     @Test
@@ -71,7 +78,7 @@ class NowScreenTest {
 
     @Test
     fun `invented values are marked`() =
-        assertEquals("DEMO · 88 km/h", vehicle(TelemetrySnapshot(Connection.CONNECTED, readings().filterKeys { it == Signal.SPEED }, demo = true)))
+        assertEquals("DEMO · Outside 18 °C", vehicle(TelemetrySnapshot(Connection.CONNECTED, readings().filterKeys { it == Signal.OUTSIDE_TEMPERATURE }, demo = true)))
 
     @Test
     fun `shows the weather and names its source`() =
@@ -131,7 +138,7 @@ class NowScreenTest {
             "Meteorologia" to listOf("12 °C · Chuva · Rajadas 45 km/h", "Há 30 min · Weather data by Open-Meteo.com"),
             "Mais à frente" to listOf("Conhecido após alguns minutos de viagem"),
             "Avisos" to listOf("Vento lateral forte dentro de 10 min · 70 km/h", "Prepare-se para abrandar"),
-            "Veículo" to listOf("88 km/h · Exterior 18 °C · Combustível 17 L · Autonomia 180 km"),
+            "Veículo" to listOf("Exterior 18 °C · Combustível 17 L · Autonomia 180 km"),
         ),
         rows(
             TelemetrySnapshot(Connection.CONNECTED, readings()), sky.copy(fetchedAt = now - 30 * 60_000),

@@ -3,7 +3,8 @@
 What only a real car can answer. Emulator results don't count here.
 
 **Status: run on 24 December 2026 with 0.1.1 and 0.1.2. Everything passed except the adapter, which the car refuses.**
-The [drive with 0.2.0](#live-data-020) passed the same day, and the [drive with 0.4.0](#weather-and-alerts-030) in the night after it.
+The [drive with 0.2.0](#live-data-020) passed the same day, and the [drive with 0.4.0](#driving-screens-040) in the night after it.
+**Next:** the [two drives with 0.9.1](#dashboard-and-trips-091).
 The result columns below are empty for the next car.
 
 > [!WARNING]
@@ -84,11 +85,47 @@ A first part of M5. Everything on the screen is for **the passenger**.
 | 23 | While driving, open **Weather**, **Ahead** and **Alerts** and go back, at least six times in all | The app stays open and answers within two seconds | Passed |
 | 24 | After ten minutes at a steady pace, look at **Ahead** | Weather for 10, 20 and 30 minutes. Note whether it was true when you got there | Passed. One forecast for 30 minutes ahead was probably at sea, fixed in 0.4.1 |
 | 25 | Leave **Next hours** open for a few minutes | Nothing jumps, no message from the car | Passed |
-| 26 | Keep the map in front. If an alert comes, look at the bell | A notification with the alert. Note whether it also pops up or makes a sound | Passed: the alert was in the notification list with Google Maps in front. Pop-up and sound not noted |
+| 26 | Keep the map in front. If an alert comes, look at the bell | A notification with the alert. Note whether it also pops up or makes a sound | Passed: the alert was in the notification list with Google Maps in front. No pop-up and no sound: the bell turned red, and the alert was behind it. It said fog in about 30 minutes; there was none where the car was, and whether it came isn't known |
 | 27 | Judge the text from the passenger's seat, by day and by night | Readable at a glance | Passed by night. By day still open |
 
 **The drive of 24 to 25 December 2026, with 0.4.0:** 18 min 10 s moving, 9.0 speed updates per second, longest gap 0.2 s, top speed 105 km/h,
 gears 1 to 6.
+
+## Dashboard and trips (0.9.1)
+
+The check for M5 to M8, made for **two drives on one day**, with **a passenger** for everything on the screen. The car must have
+version **0.9.1**.
+
+**Parked, before the first drive**
+
+| # | Do | Expected | Result |
+|---|---|---|---|
+| 28 | Open **Canopy**, then **Dashboard**. Look at all five pages | They open at once and scroll smoothly. "Trips" says "No trips yet" | |
+| 29 | Judge the pages in daylight, from the driver's seat | Readable. Photograph what isn't | |
+| 30 | Set the car's trip meter to zero, then open **Canopy** again | "Vehicle" shows outside temperature, fuel and range, **without** the speed | |
+| 30a | In **Set up**, under **Sound for a new alert**, tap **On**, once with music playing | Two soft tones. The music gets quieter for a moment and goes on | |
+
+**First drive**
+
+| # | Do | Expected | Result |
+|---|---|---|---|
+| 31 | Leave the dashboard open and drive off | The car covers it at once | |
+| 32 | Open **Canopy**, look at Weather, Ahead and Alerts, then put the map in front | Readable by day. Everything answers within two seconds | |
+| 33 | Listen for two soft tones, then look behind the bell. Note the words of the alert, and whether it came true | The tones are heard over music and the map's voice, and startle nobody. No pop-up. No alert is a fine result too | |
+| 34 | Park. Read the trip meter, then open **Dashboard**, **Trips** and the drive | Distance within 2 % of the trip meter. No gaps in the speed chart | |
+| 35 | Touch a chart. Then tap **Save as a table** | A value appears. Then a place to save, or the note that nothing was saved | |
+
+**Second drive, after a stop of more than ten minutes**
+
+| # | Do | Expected | Result |
+|---|---|---|---|
+| 36 | Open **Canopy** and drive, with the map in front | Canopy's notification is there | |
+| 37 | On the way, stop for less than ten minutes with the ignition off. Then open **Canopy** again and go on | Values are back within 15 seconds | |
+| 38 | Park and open **Trips** | Two trips today: the short stop didn't split the second, and the first is still there | |
+| 39 | Look at the dashboard in the dark | Easy to read, not dazzling | |
+| 40 | Open the first trip, tap **Delete this trip**, and confirm | It is gone, and the other one stays | |
+
+Trips show where and when you drove. Look twice before you publish a photo or a saved table.
 
 Before you publish a photo of the weather, remember that it hints at where you are.
 

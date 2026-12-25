@@ -55,6 +55,8 @@ data class SetupState(
     val now: List<String>,
     val places: Set<Place>,
     val positionKnown: Boolean,
+    /** Whether new alerts sound. Null where the app can't. */
+    val sound: Boolean?,
 )
 
 @Composable
@@ -63,6 +65,7 @@ fun SetupScreen(
     onAllow: () -> Unit,
     onSettings: () -> Unit,
     onSource: (Scenario?) -> Unit,
+    onSound: (Boolean) -> Unit,
     onSave: (Place) -> Unit,
     onRemove: (Place) -> Unit,
     onClose: () -> Unit,
@@ -84,6 +87,7 @@ fun SetupScreen(
                 for (line in state.now) Text(line, color = MaterialTheme.colorScheme.onSurface, fontSize = body, lineHeight = 32.sp)
             }
             AccessCard(state, onAllow, onSettings)
+            if (state.sound != null) SoundCard(state.sound, onSound)
             PlacesCard(state, onSave, onRemove)
             SourceCard(state.demo, onSource)
         }
@@ -114,6 +118,17 @@ private fun AccessCard(state: SetupState, onAllow: () -> Unit, onSettings: () ->
             } else {
                 Primary(stringResource(R.string.setup_allow), onClick = onAllow)
             }
+        }
+    }
+}
+
+@Composable
+private fun SoundCard(on: Boolean, onSound: (Boolean) -> Unit) {
+    Card(stringResource(R.string.setup_sound)) {
+        Hint(stringResource(R.string.setup_sound_hint))
+        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+            Choice(stringResource(R.string.setup_sound_on), on) { onSound(true) }
+            Choice(stringResource(R.string.setup_sound_off), !on) { onSound(false) }
         }
     }
 }
@@ -159,13 +174,17 @@ private fun SourceCard(chosen: Scenario?, onSource: (Scenario?) -> Unit) {
                         Scenario.DROPPED -> R.string.setup_demo_dropped
                     },
                 )
-                Row(Modifier.semantics(mergeDescendants = true) { selected = option == chosen }) {
-                    if (option == chosen) Primary(label) { onSource(option) } else Secondary(label) { onSource(option) }
-                }
+                Choice(label, option == chosen) { onSource(option) }
             }
         }
     }
 }
+
+@Composable
+private fun Choice(label: String, chosen: Boolean, onClick: () -> Unit) =
+    Row(Modifier.semantics(mergeDescendants = true) { selected = chosen }) {
+        if (chosen) Primary(label, onClick = onClick) else Secondary(label, onClick = onClick)
+    }
 
 @Composable
 private fun Hint(text: String) =

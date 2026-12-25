@@ -88,7 +88,7 @@ abstract class LiveScreen(carContext: CarContext, protected val live: Live) : Sc
         ListTemplate.Builder().setSingleList(list()).setTitle(title).setHeaderAction(Action.BACK).build()
 
     /** In the host's own colour, which fits day and night. */
-    private fun icon(id: Int) =
+    protected fun icon(id: Int): CarIcon =
         CarIcon.Builder(IconCompat.createWithResource(carContext, id)).setTint(CarColor.DEFAULT).build()
 
     private companion object {

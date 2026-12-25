@@ -25,8 +25,8 @@ android {
         applicationId = "io.github.ajmcastro.telemetrydashboard"
         minSdk = 29 // Lowest version that androidx.car.app:app-automotive supports.
         targetSdk = 35
-        versionCode = 7
-        versionName = "0.4.1"
+        versionCode = 9
+        versionName = "0.9.1"
     }
 
     flavorDimensions += "distribution"
@@ -53,6 +53,12 @@ android {
         buildTypes.getByName("release").signingConfig = upload
     }
 
+    buildTypes.getByName("release") {
+        isMinifyEnabled = true
+        isShrinkResources = true
+        proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -71,7 +77,10 @@ android {
         buildConfig = true
     }
 
-    testOptions.unitTests.isIncludeAndroidResources = true
+    testOptions.unitTests {
+        isIncludeAndroidResources = true
+        all { it.maxParallelForks = (Runtime.getRuntime().availableProcessors() / 3).coerceIn(1, 5) }
+    }
 }
 
 kotlin {
@@ -96,6 +105,8 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.robolectric)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test)
     testImplementation(libs.car.app.testing)
 }
 

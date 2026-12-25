@@ -1,5 +1,6 @@
 package io.github.ajmcastro.telemetrydashboard.carapp.screens
 
+import android.app.Activity
 import android.content.Intent
 import androidx.car.app.CarContext
 import androidx.car.app.model.Action
@@ -7,6 +8,7 @@ import androidx.car.app.model.ActionStrip
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.ParkedOnlyOnClickListener
 import androidx.car.app.model.Template
+import io.github.ajmcastro.telemetrydashboard.Extras
 import io.github.ajmcastro.telemetrydashboard.R
 import io.github.ajmcastro.telemetrydashboard.carapp.alertLines
 import io.github.ajmcastro.telemetrydashboard.carapp.icon
@@ -52,19 +54,32 @@ class NowScreen(carContext: CarContext, live: Live) : LiveScreen(carContext, liv
     @Suppress("DEPRECATION")
     override fun onGetTemplate(): Template {
         val setup = Action.Builder()
-            .setTitle(carContext.getString(R.string.setup_open))
-            .setOnClickListener(ParkedOnlyOnClickListener.create(::openSetup))
+            // The host allows words on one button only.
+            .apply {
+                if (Extras.dashboard == null) setTitle(carContext.getString(R.string.setup_open)) else setIcon(icon(R.drawable.ic_settings))
+            }
+            .setOnClickListener(ParkedOnlyOnClickListener.create { open(SetupActivity::class.java) })
             .build()
         return ListTemplate.Builder()
             .setSingleList(list())
             .setTitle(carContext.getString(R.string.app_name))
             .setHeaderAction(Action.APP_ICON)
-            .setActionStrip(ActionStrip.Builder().addAction(setup).build())
+            .setActionStrip(
+                ActionStrip.Builder().apply {
+                    if (Extras.dashboard != null) addAction(dashboard())
+                    addAction(setup)
+                }.build(),
+            )
             .build()
     }
 
+    private fun dashboard() = Action.Builder()
+        .setTitle(carContext.getString(R.string.dashboard_open))
+        .setOnClickListener(ParkedOnlyOnClickListener.create { open(Extras.dashboard!!) })
+        .build()
+
     /** From the app's own context: carContext belongs to the host's virtual display, where Android 15 allows no activity. */
-    private fun openSetup() = carContext.applicationContext.let {
-        it.startActivity(Intent(it, SetupActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    private fun open(activity: Class<out Activity>) = carContext.applicationContext.let {
+        it.startActivity(Intent(it, activity).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }

@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.ajmcastro.telemetrydashboard.Extras
 import io.github.ajmcastro.telemetrydashboard.R
 import io.github.ajmcastro.telemetrydashboard.carapp.alertLines
 import io.github.ajmcastro.telemetrydashboard.carapp.vehicleLine
@@ -37,6 +38,8 @@ class SetupActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val sound = Extras.alertSound(applicationContext)
+        var soundOn by mutableStateOf(sound?.on)
         setContent {
             val now by telemetry.snapshots.collectAsStateWithLifecycle()
             val demo by telemetry.demo.collectAsStateWithLifecycle()
@@ -48,12 +51,17 @@ class SetupActivity : ComponentActivity() {
                 SetupScreen(
                     state = SetupState(
                         access, refused, demo,
-                        now = weatherLines(this, weather, System.currentTimeMillis()) + alertLines(this, insights) + vehicleLine(this, now),
-                        places = places.keys, positionKnown = position != null,
+                        now = weatherLines(this, weather, System.currentTimeMillis()) + alertLines(this, insights) + vehicleLine(this, now, speed = true),
+                        places = places.keys, positionKnown = position != null, sound = soundOn,
                     ),
                     onAllow = { ask.launch(access.filter { !it.granted }.flatMap { listOfNotNull(it.permission, it.better) }.toTypedArray()) },
                     onSettings = ::openSettings,
                     onSource = telemetry::show,
+                    onSound = {
+                        sound?.on = it
+                        sound?.play() // An example of what was just switched on.
+                        soundOn = it
+                    },
                     onSave = conditions::save,
                     onRemove = conditions::remove,
                     onClose = ::finish,

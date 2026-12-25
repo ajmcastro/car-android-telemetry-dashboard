@@ -8,6 +8,7 @@ import io.github.ajmcastro.telemetrydashboard.data.location.whereabouts
 import io.github.ajmcastro.telemetrydashboard.data.telemetry.Telemetry
 import io.github.ajmcastro.telemetrydashboard.domain.insights.DriverInsightsEngine
 import io.github.ajmcastro.telemetrydashboard.domain.insights.Insights
+import io.github.ajmcastro.telemetrydashboard.domain.weather.Fix
 import io.github.ajmcastro.telemetrydashboard.domain.weather.Place
 import io.github.ajmcastro.telemetrydashboard.domain.weather.Position
 import io.github.ajmcastro.telemetrydashboard.domain.weather.TextStore
@@ -48,6 +49,9 @@ class Conditions(
     private val where: StateFlow<Whereabouts> = telemetry.choice
         .flatMapLatest { if (it.demo == null) whereabouts(context) else flowOf(Whereabouts.Unknown) }
         .stateIn(scope, whileWatched, Whereabouts.Unknown)
+
+    /** As exact as the user allows. It stays in the car. */
+    val fix: StateFlow<Fix?> = where.map { (it as? Whereabouts.At)?.fix }.stateIn(scope, whileWatched, null)
 
     val position: StateFlow<Position?> = where.map { (it as? Whereabouts.At)?.fix?.position?.rounded() }
         .stateIn(scope, whileWatched, null)

@@ -38,8 +38,8 @@ internal class Situation(val car: TelemetrySnapshot, report: WeatherReport, now:
     }
 }
 
-/** Starting values, to be tuned with real drives. The second of a pair ends the alert. */
-internal object Thresholds {
+/** When a rule begins and, with the second of a pair, when it ends again. Starting values, to be tuned with real drives. */
+object Thresholds {
     const val FORECAST_AGE = 60 * 60_000L
 
     const val ICE = 3.0 // °C

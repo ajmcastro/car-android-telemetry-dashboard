@@ -4,8 +4,9 @@
 weather and short driver alerts while driving, and a full telemetry dashboard while parked. First target: a 2026 Mazda CX-5 with Google
 built-in, installed through Google Play internal testing.
 
-**Status: M1 to M4 done. M5 is under way: the screens passed a night drive (0.4.0), and 0.4.1 fixes what it showed.** Milestones start only when the owner says so, one at a time, and each ends
-with something that can be run and reviewed.
+**Status: M1 to M4 done. M5 to M8 are built as 0.9.1 and tested on emulators. Their [car test](CAR_TEST.md#dashboard-and-trips-091) is open,
+and 1.0 waits for it.** Milestones start only when the owner says so, and each ends with something that can be run and reviewed. On
+25 December 2026 the owner started M5 to M8 together, without a pause for the mock-up of M6.
 
 **Changed after the car test of 24 December 2026:** the Mazda refuses the OBD adapter, so version 1 uses the car's own data.
 Everything about the adapter waits in [M9](#m9--obd-adapter-later).
@@ -169,7 +170,7 @@ flowchart LR
     METEO --> WR
     TR --> ENG["DriverInsightsEngine"]
     WR --> ENG
-    TR --> REC["TripRecorder<br/>Room"]
+    TR --> REC["TripRecorder<br/>SQLite"]
     ENG --> CA["carapp<br/>templates, driving"]
     WR --> CA
     ENG --> UI["ui/parked<br/>Compose, parked"]
@@ -199,6 +200,7 @@ core/                              pure Kotlin/JVM
   domain/repository/               TelemetryRepository, TelemetrySource
   domain/weather/                  WeatherRepository, Forecast, Position, Track (course and speed)
   domain/insights/                 DriverInsightsEngine, rules, thresholds
+  domain/trips/                    TripRecorder, saved table, chart values
   data/                            OpenMeteoService
   obd/                             AdapterCommand, ObdTransport (the rest in M9)
   probe/                           report of the probe screen
@@ -207,11 +209,11 @@ app/                               Android Automotive application
   src/main/     data/telemetry/    Telemetry, CarPropertyTelemetrySource, TelemetryService
                 data/weather/      Conditions: weather, alerts and saved places for all screens
                 data/location/     vehicle position
-                data/history/      Room database, TripRecorder
                 carapp/            CarAppService, Session, screens
                 ui/theme/          colours, type, shared components
                 ui/setup/          permissions, settings (both flavours)
-  src/personal/ ui/parked/         dashboard (this flavour only)
+  src/personal/ ui/parked/         dashboard and trips (this flavour only)
+                data/history/      trips, in SQLite
                 ui/setup/          probe screen, adapter test
                 data/telemetry/    RfcommTransport
   src/store/                       no dashboard
@@ -237,7 +239,8 @@ Mock data is never mixed with real data, and is always labelled **DEMO** on scre
 | App open, parked or driving | Telemetry, weather and insights run |
 | Another app in front | Continues in a foreground service (`location`) with a visible notification |
 | Restrictions begin while the dashboard is open | The system covers it; the app stops drawing. Recording and alerts continue |
-| Ignition off, or no data, for a minute | The trip closes and the service stops |
+| Ignition off, or no data, for a minute | The service stops |
+| A stop of more than ten minutes | The next movement starts a new trip |
 | Car starts | **Nothing starts by itself** in version 1: the driver opens the app |
 
 ---
@@ -343,7 +346,7 @@ hierarchy, wording and icons. While parked, the design is ours.
 
 | Screen | Template | Content |
 |---|---|---|
-| Now | `PaneTemplate` | Top insight or "All clear", conditions, outside temperature, next change |
+| Now | `ListTemplate` | Weather, the way ahead, the top alert, vehicle values |
 | Next hours | `GridTemplate` or `ListTemplate` | Time, icon, temperature, rain |
 | Ahead | `ListTemplate` | Points ahead with expected conditions |
 | Alerts | `ListTemplate` → `MessageTemplate` | Active insights; one tap for the reason |
@@ -356,7 +359,8 @@ Limits that shape it:
 - Updates only on meaningful change. No animation, scrolling text or decorative images.
 - Content limits are read from the host at run time (`ConstraintManager`).
 - Notifications only for imminent alerts at the current position or ahead.
-- "Open dashboard" uses a parked-only action, and exists only in `personal`.
+- "Dashboard" uses a parked-only action, and exists only in `personal`.
+- **No speed.** It changes every second, and the host then delays other updates, alerts included (found on 25 December 2026).
 
 ### 7.2 While parked
 
@@ -381,11 +385,11 @@ day and the weather, and the state of the vehicle sits on the horizon line. Ever
 - Landscape and portrait, wide screens, system bars on any side and display cutouts. No orientation lock.
 - A visible way back on every page: the car may have no back button.
 - Day and night themes that follow the car. Contrast at least 4.5:1. Colour is never the only sign.
-- Needles and charts glide between real readings but never past the latest one.
+- Charts show real readings only. Nothing moves by itself.
 - 60 frames per second on the car's hardware 🚗.
 - Designed empty, connecting, offline, permission-denied and demo states.
 
-Before M6 is coded, Overview is delivered as a mock-up for approval.
+A mock-up of Overview for approval was planned before M6. The owner gave it up to have the dashboard ready for a drive.
 
 ---
 
@@ -400,7 +404,7 @@ they work together.
 |---|---|---|---|
 | Android Gradle Plugin | 9.5.3 | Car App Library | 1.8.0 (not the 1.9 alpha) |
 | Gradle wrapper | 9.9.4 | Compose BOM | 2026.12.00 |
-| Kotlin | 2.5.0 | Room | 2.8.5 |
+| Kotlin | 2.5.0 | Database | Built into Android |
 | JDK | 25 to build, 17 bytecode | HTTP | Built into Android |
 | `minSdk` / `targetSdk` | 29 / 35 | Coroutines / Serialization | 1.11.0 / 1.13.0 |
 
@@ -449,6 +453,7 @@ those for vehicle data, the service and the forecast; `personal` also has those 
 - `scripts/check-private-data.sh` runs before commits and on every push.
 - The VIN is not read.
 - No account, analytics or server. Trips stay in the car and can be deleted in the app. Cloud backup is off.
+- Trips hold exact positions. A saved table leaves out those within 1 km of both ends.
 
 ---
 
@@ -460,11 +465,13 @@ those for vehicle data, the service and the forecast; `personal` also has those 
 | ✅ | [M2](#m2--first-contact-with-the-car) First contact with the car | Know what this Mazda allows | S | 🚗 |
 | ✅ | [M3](#m3--domain-and-telemetry) Domain and telemetry | Receive live or simulated signals | M | 🚗 |
 | ✅ | [M4](#m4--weather-and-insights) Weather and insights | Get correct alerts from vehicle and weather data | M | 🚗 |
-| 🔨 | [M5](#m5--driving-ui) Driving UI | Use the app while driving | M | 🚗 |
-| ⬜ | [M6](#m6--parked-dashboard) Parked dashboard | Explore everything while parked | L | 🚗 |
-| ⬜ | [M7](#m7--trips-and-history) Trips and history | Look back at drives | M | 🚗 |
-| ⬜ | [M8](#m8--hardening-and-play-readiness) Hardening and Play readiness | Depend on it, and share it | M | 🚗 |
+| 🚗 | [M5](#m5--driving-ui) Driving UI | Use the app while driving | M | 🚗 |
+| 🚗 | [M6](#m6--parked-dashboard) Parked dashboard | Explore everything while parked | L | 🚗 |
+| 🚗 | [M7](#m7--trips-and-history) Trips and history | Look back at drives | M | 🚗 |
+| 🚗 | [M8](#m8--hardening-and-play-readiness) Hardening and Play readiness | Depend on it, and share it | M | 🚗 |
 | ⏸ | [M9](#m9--obd-adapter-later) OBD adapter, later | See engine data, if a way into the car is found | L | 🚗 |
+
+🚗 in the first column: built, and waiting for its car test.
 
 ```mermaid
 flowchart LR
@@ -619,7 +626,7 @@ secret or personal data is in the repository.
 
 **Key files:** `carapp/screens/*`, `carapp/InsightNotifier.kt`
 
-**State on 25 December 2026: the screens passed a drive with 0.4.0. 0.4.1 is built, not yet driven**
+**State on 25 December 2026: the screens passed a drive with 0.4.0. 0.9.0 is built, not yet driven**
 - 🚗 The [drive](CAR_TEST.md#driving-screens-040) at night passed, says the owner. A real fog alert appeared among the car's notifications
   while the map was in front.
 - The photos led to four changes in 0.4.1: a moon for clear nights; points at sea no longer count (a point ahead was 14 °C at night with
@@ -628,9 +635,24 @@ secret or personal data is in the repository.
 - Now, Next hours, Ahead and Alerts are lists whose titles never change while they are open. Icons take the host's colour.
 - The service posts a notification for each new alert and removes it when the alert ends. On the emulators (API 33 and 35) it
   appears behind the bell, not as a pop-up.
+- **In the car it is the same: the bell turns red, without pop-up or sound** (owner, about 0.4.0). The app asks for the highest importance, but
+  [Android's rule](https://developer.android.com/training/cars/platforms/automotive-os/notifications) lets only calls, messages and navigation pop up,
+  and only what pops up makes a sound. Canopy is none of these and doesn't pretend to be.
+- **0.9.1 plays its own two soft tones when a weather alert begins** (owner, 25 December 2026), only in `personal`, with a switch in Set up. It asks Android for the
+  speakers first, so music gets quieter and a refusal keeps it silent. On the API 33 emulator it played once for two alerts, with the map in front.
+  How it sounds in the car is open.
 - On both emulators: ten visits to detail screens while driving, the storm demo and its notifications, no crash.
 - Portrait works on the emulator with API 35.
-- **Open:** the hour of driving against the template limit, start and answer times, and reading the screens by day.
+- Every tap measured on the API 33 emulator was answered within 0.3 s, on the driving screens and on the dashboard.
+- **The long simulated drive found a fault.** With the speed in the "Vehicle" line, Google's host held back updates 316 times in 11 minutes for coming
+  too often. 0.9.0 no longer shows the speed there.
+- **Two hours of simulated driving on both emulators, with a detail screen opened every 40 seconds:** the app kept the same process, didn't
+  crash and stayed below 37 MB of memory. It never reached the template limit. Cold starts took less than 0.2 s. Updates were held back
+  0 times with API 33 and 10 times with API 35.
+- **Known fault in Google's older host (1.007.648, on the API 33 emulator), not in the app:** each opened screen leaves about 2 MB behind there. After about
+  80 openings Google's process runs out of memory and restarts, in about a second. The list stays visible, the app goes on, and no point of a trip is
+  lost. The newer host of the API 35 emulator (1.007.991) doesn't do it. Which version the car has is unknown.
+- **Open:** reading the screens by day.
 
 **Verification**
 - Screen tests with `app-testing`, including template refresh and depth limits.
@@ -642,13 +664,21 @@ secret or personal data is in the repository.
 ### M6 — Parked dashboard
 
 **Deliverables**
-- Approved mock-up of Overview, **before** its code.
+- ~~Approved mock-up of Overview, before its code.~~ Given up by the owner.
 - Theme, components (range bar, dial, trend chart, insight card, horizon band) and the pages Overview, Drive, Fuel and
   Weather.
 - `UxRestrictionsMonitor` around `CarUxRestrictionsManager`.
 - Demo mode from the first screen.
 
 **Key files:** `app/src/personal/ui/parked/*`, `app/src/main/ui/theme/*`, `app/src/main/data/UxRestrictionsMonitor.kt`
+
+**State on 25 December 2026: built in 0.9.0, not yet in the car**
+- Pages Overview, Drive, Fuel, Weather and Trips, for wide, small and upright screens, by day and by night, in both languages.
+- Tests draw 14 states in five layouts, and check touch targets (64 dp), text size (24 sp) and cut texts. The pictures were looked at, but
+  the build doesn't compare them: a tiny change of a font would fail it.
+- **Changed:** needles and charts don't move. The dashboard is for a standing car, where little changes, and the head unit has less to do.
+- `UxRestrictionsMonitor` became a few lines in the activity. The dashboard hides its content by itself, besides the cover of the system.
+- On the emulator with API 33, without Play: the button does nothing while driving, and an open dashboard is covered at once.
 
 **Verification**
 - Screenshot tests of each page: day, night, landscape, portrait, wide, and every empty state.
@@ -659,12 +689,24 @@ secret or personal data is in the repository.
 ### M7 — Trips and history
 
 **Deliverables**
-- Room storage written in batches; automatic trip start and end; storage limit with oldest-first removal.
+- Storage on the car; automatic trip start and end; storage limit with oldest-first removal.
 - Trips page with charts, and alerts on the time axis.
 - CSV export with the ends of the route removed by default, where the car offers a place to save it.
 - Delete one trip or everything.
 
 **Key files:** `app/data/history/*`, `app/src/personal/ui/parked/trips/*`
+
+**State on 25 December 2026: built in 0.9.0, not yet in the car**
+- **Changed: Android's own SQLite instead of Room.** Three small tables don't need a library. The database has its first version, so there is no
+  migration to test yet.
+- **Changed: every second is written at once, not in batches.** That keeps the loss after a sudden end at about a second. Killing the app on the
+  emulator lost no point, and the trip went on after the restart.
+- One rule for trips: a stop of more than ten minutes ends one, so nothing has to be closed when the car cuts the power. Trips below 300 m are
+  dropped.
+- **Budget:** 100 MB, oldest trips removed first. The simulated two-hour drive took 0.54 MB, so the limit holds about 370 hours. It recorded 144.69 km of
+  144.68 km driven, in 6,822 points, with no gap longer than three seconds while moving.
+- On the emulator, an update kept the trips, deleting one trip left the others, and deleting all left nothing.
+- The emulators have nothing that manages files, so saving a table ends with a note there. The car test shows whether the car has it.
 
 **Verification**
 - Database migration tests, and a test that a killed process loses at most about one second.
@@ -682,6 +724,13 @@ secret or personal data is in the repository.
 - A written check of the `store` flavour against each applicable quality guideline.
 
 **Key files:** `docs/USER_GUIDE.md`, `docs/PLAY_CHECKLIST.md`, `CHANGELOG.md`, `app/proguard-rules.pro`
+
+**State on 25 December 2026: built as 0.9.0. 1.0 waits for the car test**
+- **Rules:** the real drives gave one reason for a change, points at sea (0.4.1). Nothing else was tuned, because nothing else is known to be wrong.
+- **Shrinking:** the app went from 29.7 MB to 3.1 MB. Names stay readable, so that a crash report can be understood without a key file.
+- **Two hours:** see M5 and M7.
+- [User guide](USER_GUIDE.md), [architecture guide](ARCHITECTURE.md), [changelog](../CHANGELOG.md) and
+  [Play checklist](PLAY_CHECKLIST.md) exist.
 
 **Verification**
 - `./gradlew bundlePersonalRelease bundleStoreRelease` from a clean clone, and the private-data check over the whole git

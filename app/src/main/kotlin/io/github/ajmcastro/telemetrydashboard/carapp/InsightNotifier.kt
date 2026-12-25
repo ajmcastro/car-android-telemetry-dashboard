@@ -14,9 +14,18 @@ import io.github.ajmcastro.telemetrydashboard.R
 import io.github.ajmcastro.telemetrydashboard.domain.insights.Insight
 import io.github.ajmcastro.telemetrydashboard.domain.insights.InsightKind
 import io.github.ajmcastro.telemetrydashboard.domain.insights.Insights
+import io.github.ajmcastro.telemetrydashboard.domain.insights.Level
+
+/** What a flavour plays when an alert begins. */
+interface AlertSound {
+    /** The driver's choice, kept in the car. */
+    var on: Boolean
+
+    fun play()
+}
 
 /** Tells once about each new alert, for when the map is in front, keeps its text current, and takes it back when it is over. */
-class InsightNotifier(private val context: Context) {
+class InsightNotifier(private val context: Context, private val sound: AlertSound? = null) {
     private val manager = context.getSystemService(NotificationManager::class.java)
     private var told = emptyMap<InsightKind, Message>()
 
@@ -34,6 +43,8 @@ class InsightNotifier(private val context: Context) {
             // New values change the text silently. What the driver has dismissed stays away.
             if (before == null || (before != message && shows(kind))) manager.notify(id(kind), notification(message))
         }
+        // Once for all that begin together. The car itself warns about fuel, and lost data is no danger.
+        if ((active.keys - told.keys).any { it.level > Level.ADVISORY }) sound?.play()
         told = active
     }
 

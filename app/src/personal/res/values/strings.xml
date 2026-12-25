@@ -14,4 +14,79 @@
     <string name="probe_test_unpaired">Test without pairing</string>
     <string name="probe_test">Test</string>
     <string name="probe_adapter_hint">Plug in the adapter, switch the ignition on and press the adapter\'s button. Then search.</string>
+    <string name="page_overview">Overview</string>
+    <string name="page_drive">Drive</string>
+    <string name="page_fuel">Fuel</string>
+    <string name="page_weather">Weather</string>
+    <string name="page_trips">Trips</string>
+    <string name="dashboard_name">Canopy dashboard</string>
+    <string name="dashboard_cover">Available when the car is parked</string>
+    <string name="dashboard_close">Close</string>
+    <string name="hero_clear">All clear</string>
+    <string name="hero_clear_hint">No alerts here or on the way</string>
+    <string name="hero_unchecked">No alerts</string>
+    <string name="hero_unchecked_hint">But some data is missing: %1$s</string>
+    <string name="hero_access">Canopy can\'t read the car yet</string>
+    <string name="hero_access_hint">Allow it in Set up, or look around with a demo.</string>
+    <string name="hero_no_car">This car offers no data</string>
+    <string name="hero_connecting">Connecting to the car…</string>
+    <string name="demo_start">Show a demo</string>
+    <string name="demo_end">End the demo</string>
+    <string name="demo_note">Demo. These values are invented.</string>
+    <string name="fuel_level">Fuel</string>
+    <string name="fuel_range">Range</string>
+    <string name="fuel_consumption">Average use</string>
+    <string name="fuel_consumption_hint">Estimated from the fuel level over %1$d km of recorded trips</string>
+    <string name="fuel_consumption_none">Known after about 50 km of recorded trips</string>
+    <string name="fuel_of">%1$s of %2$s</string>
+    <string name="fuel_low_mark">The mark shows where the low fuel alert begins.</string>
+    <string name="fuel_by_trip">By trip</string>
+    <string name="outside">Outside</string>
+    <string name="outside_ice">The shaded part is where ice is possible.</string>
+    <string name="value_missing">No value</string>
+    <string name="value_old">%1$s old</string>
+    <string name="next_hours">Next hours</string>
+    <string name="on_the_way">Straight on</string>
+    <string name="places">Places</string>
+    <string name="trip_none">No trips yet</string>
+    <string name="trip_none_hint">Open Canopy before you drive. It records the trip by itself, and the trip stays in the car.</string>
+    <string name="trip_now">This drive</string>
+    <string name="trip_last">Last drive</string>
+    <string name="trip_distance">Distance</string>
+    <string name="trip_moving">Moving</string>
+    <string name="trip_average">Average</string>
+    <string name="trip_top">Top</string>
+    <string name="trip_fuel">Fuel used</string>
+    <string name="chart_speed">Speed</string>
+    <string name="chart_outside">Outside temperature</string>
+    <string name="chart_fuel">Fuel level</string>
+    <string name="chart_hint">Touch the chart to read a value</string>
+    <string name="chart_empty">The car gave no values</string>
+    <string name="trip_alerts">Alerts on this trip</string>
+    <string name="trip_save">Save as a table</string>
+    <string name="trip_save_hint">Without the first and last kilometre of the route</string>
+    <string name="trip_saved">Saved</string>
+    <string name="trip_not_saved">The trip couldn\'t be saved</string>
+    <string name="trip_no_place">Nothing was saved. If no place to choose appeared, this car can\'t save files.</string>
+    <string name="trip_delete">Delete this trip</string>
+    <string name="trip_delete_all">Delete all trips</string>
+    <string name="trip_delete_ask">Delete this trip? It can\'t be brought back.</string>
+    <string name="trip_delete_all_ask">Delete all trips? They can\'t be brought back.</string>
+    <string name="delete">Delete</string>
+    <string name="keep">Keep</string>
+    <string name="back">Back</string>
+    <string name="unit_litres" translatable="false">%1$d L</string>
+    <string name="unit_litres_exact" translatable="false">%1$.1f L</string>
+    <string name="unit_km" translatable="false">%1$d km</string>
+    <string name="unit_km_exact" translatable="false">%1$.1f km</string>
+    <string name="unit_speed" translatable="false">%1$d km/h</string>
+    <string name="unit_consumption" translatable="false">%1$.1f L/100 km</string>
+    <string name="unit_minutes" translatable="false">%1$d min</string>
+    <string name="unit_hours" translatable="false">%1$d h %2$02d min</string>
+    <string name="unit_seconds" translatable="false">%1$d s</string>
+    <string name="unit_degrees" translatable="false">%1$d°</string>
+    <string name="weather_forecast_here">Forecast here</string>
+    <string name="rain_hint">The higher a column, the warmer. Bars show rain in mm per hour.</string>
+    <string name="unit_plain" translatable="false">%1$.1f</string>
+    <string name="chart_spoken">%1$s between %2$s and %3$s</string>
 </resources>
