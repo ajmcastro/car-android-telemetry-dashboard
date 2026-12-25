@@ -88,4 +88,7 @@ From 0.2.0 the app keeps reading the car while another app is in front, so Play 
    Console, the **device catalogue** shows whether Play excludes your car, and why.
 6. Continue with the [car test](CAR_TEST.md).
 
+**Updates come by themselves.** In the owner's car, Canopy has never appeared in the Play Store, neither in the shop nor in the list of
+updates. Each new version was simply there after a while, sometimes a long one. **Canopy Check** shows the installed version, under "Canopy".
+
 Never promote `personal` to open testing or production. Its parked screens break Google's rule PE-1 for weather apps.

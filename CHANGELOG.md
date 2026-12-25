@@ -2,7 +2,10 @@
 
 Dates are the days of the commits. Every version so far was for internal testing.
 
-## 0.9.1 (version code 9) – not released yet
+## 0.9.2 (version code 10) – not released yet
+- Driving screens show the right icons after an update.
+
+## 0.9.1 (9) – 25 December 2026
 
 Replaces 0.9.0 (8), which was built but not committed.
 

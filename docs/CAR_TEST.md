@@ -4,7 +4,7 @@ What only a real car can answer. Emulator results don't count here.
 
 **Status: run on 24 December 2026 with 0.1.1 and 0.1.2. Everything passed except the adapter, which the car refuses.**
 The [drive with 0.2.0](#live-data-020) passed the same day, and the [drive with 0.4.0](#driving-screens-040) in the night after it.
-**Next:** the [two drives with 0.9.1](#dashboard-and-trips-091).
+**Next:** the icons of 0.9.2, at the end of [Dashboard and trips](#dashboard-and-trips-091).
 The result columns below are empty for the next car.
 
 > [!WARNING]
@@ -100,34 +100,43 @@ version **0.9.1**.
 
 | # | Do | Expected | Result |
 |---|---|---|---|
-| 28 | Open **Canopy**, then **Dashboard**. Look at all five pages | They open at once and scroll smoothly. "Trips" says "No trips yet" | |
-| 29 | Judge the pages in daylight, from the driver's seat | Readable. Photograph what isn't | |
-| 30 | Set the car's trip meter to zero, then open **Canopy** again | "Vehicle" shows outside temperature, fuel and range, **without** the speed | |
-| 30a | In **Set up**, under **Sound for a new alert**, tap **On**, once with music playing | Two soft tones. The music gets quieter for a moment and goes on | |
+| 28 | Open **Canopy**, then **Dashboard**. Look at all five pages | They open at once and scroll smoothly. "Trips" says "No trips yet" | Passed |
+| 29 | Judge the pages in daylight, from the driver's seat | Readable. Photograph what isn't | Passed |
+| 30 | Set the car's trip meter to zero, then open **Canopy** again | "Vehicle" shows outside temperature, fuel and range, **without** the speed | Passed. The speed never comes back there: it is left out on purpose, whatever the trip meter says |
+| 30a | In **Set up**, under **Sound for a new alert**, tap **On**, once with music playing | Two soft tones. The music gets quieter for a moment and goes on | Passed |
 
 **First drive**
 
 | # | Do | Expected | Result |
 |---|---|---|---|
-| 31 | Leave the dashboard open and drive off | The car covers it at once | |
-| 32 | Open **Canopy**, look at Weather, Ahead and Alerts, then put the map in front | Readable by day. Everything answers within two seconds | |
-| 33 | Listen for two soft tones, then look behind the bell. Note the words of the alert, and whether it came true | The tones are heard over music and the map's voice, and startle nobody. No pop-up. No alert is a fine result too | |
-| 34 | Park. Read the trip meter, then open **Dashboard**, **Trips** and the drive | Distance within 2 % of the trip meter. No gaps in the speed chart | |
-| 35 | Touch a chart. Then tap **Save as a table** | A value appears. Then a place to save, or the note that nothing was saved | |
+| 31 | Leave the dashboard open and drive off | The car covers it at once | Passed |
+| 32 | Open **Canopy**, look at Weather, Ahead and Alerts, then put the map in front | Readable by day. Everything answers within two seconds | Passed, but some icons were wrong, see below |
+| 33 | Listen for two soft tones, then look behind the bell. Note the words of the alert, and whether it came true | The tones are heard over music and the map's voice, and startle nobody. No pop-up. No alert is a fine result too | No weather alert came, so the tones weren't heard on the road. A true low fuel alert (10 %) came silently behind the bell |
+| 34 | Park. Read the trip meter, then open **Dashboard**, **Trips** and the drive | Distance within 2 % of the trip meter. No gaps in the speed chart | Passed: 13.7 km, no gaps |
+| 35 | Touch a chart. Then tap **Save as a table** | A value appears. Then a place to save, or the note that nothing was saved | Passed. **This car can save files:** it offers its Downloads folder |
 
 **Second drive, after a stop of more than ten minutes**
 
 | # | Do | Expected | Result |
 |---|---|---|---|
-| 36 | Open **Canopy** and drive, with the map in front | Canopy's notification is there | |
-| 37 | On the way, stop for less than ten minutes with the ignition off. Then open **Canopy** again and go on | Values are back within 15 seconds | |
-| 38 | Park and open **Trips** | Two trips today: the short stop didn't split the second, and the first is still there | |
-| 39 | Look at the dashboard in the dark | Easy to read, not dazzling | |
-| 40 | Open the first trip, tap **Delete this trip**, and confirm | It is gone, and the other one stays | |
+| 36 | Open **Canopy** and drive, with the map in front | Canopy's notification is there | Passed |
+| 37 | On the way, stop for less than ten minutes with the ignition off. Then open **Canopy** again and go on | Values are back within 15 seconds | Passed: two short stops, one of them for fuel, stayed in one trip of 27.6 km |
+| 38 | Park and open **Trips** | Two trips today: the short stop didn't split the second, and the first is still there | Passed |
+| 39 | Look at the dashboard in the dark | Easy to read, not dazzling | Passed |
+| 40 | Open the first trip, tap **Delete this trip**, and confirm | It is gone, and the other one stays | Passed: one of the trips is gone, the other stayed |
 
 Trips show where and when you drove. Look twice before you publish a photo or a saved table.
 
 Before you publish a photo of the weather, remember that it hints at where you are.
+
+**Result, 25 December 2026, with 0.9.1:** three drives of 13.7, 10.2 and 27.6 km. All steps as expected, says the owner. The photos show one fault:
+
+- **Wrong icons on the driving screens.** "No alert" had a sun instead of a dash, and a clear night had the road instead of a moon. Both are the pictures that
+  had the same resource numbers in 0.4.0, the version before in this car. So Google's host probably kept them across the update. The
+  emulators, with older hosts, don't do it. 0.9.2 sends the pictures themselves.
+- The host in the car is 1.007.1030092687, newer than on both emulators.
+
+**To check with 0.9.2, parked:** in **Canopy**, open **Alerts**. Every line with "No alert" has a dash. After dark, a clear sky has a moon.
 
 ## Report
 

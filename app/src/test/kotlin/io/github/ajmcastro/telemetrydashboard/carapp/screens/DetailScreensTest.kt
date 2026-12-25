@@ -5,6 +5,7 @@ import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import androidx.car.app.testing.TestCarContext
+import androidx.core.graphics.drawable.IconCompat
 import io.github.ajmcastro.telemetrydashboard.domain.insights.Insight
 import io.github.ajmcastro.telemetrydashboard.domain.insights.InsightKind
 import io.github.ajmcastro.telemetrydashboard.domain.insights.Insights
@@ -81,6 +82,12 @@ class DetailScreensTest {
         assertEquals("In about 10 min: 6 °C · Rain", NowScreen(context, live).rows()["Ahead"]!!.single())
         weather.value = weather.value.copy(ahead = weather.value.ahead.drop(1))
         assertEquals("Straight on is the sea", NowScreen(context, live).rows()["Ahead"]!!.single())
+    }
+
+    @Test
+    fun `sends pictures, because resource numbers change with an update`() {
+        val rows = (AlertsScreen(context, live).onGetTemplate() as ListTemplate).singleList!!.items.map { it as Row }
+        assertEquals(setOf(IconCompat.TYPE_BITMAP), rows.map { it.image!!.icon!!.type }.toSet())
     }
 
     @Test

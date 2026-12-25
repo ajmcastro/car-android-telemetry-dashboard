@@ -10,6 +10,7 @@ import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.core.graphics.drawable.IconCompat
+import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -87,13 +88,23 @@ abstract class LiveScreen(carContext: CarContext, protected val live: Live) : Sc
     protected fun page(title: String): ListTemplate =
         ListTemplate.Builder().setSingleList(list()).setTitle(title).setHeaderAction(Action.BACK).build()
 
-    /** In the host's own colour, which fits day and night. */
-    protected fun icon(id: Int): CarIcon =
-        CarIcon.Builder(IconCompat.createWithResource(carContext, id)).setTint(CarColor.DEFAULT).build()
+    /**
+     * In the host's own colour, which fits day and night.
+     *
+     * The picture itself is sent, not its resource number: numbers change with an update, and the host of a real car then
+     * showed the pictures that had these numbers before.
+     */
+    protected fun icon(id: Int): CarIcon {
+        val picture = checkNotNull(carContext.getDrawable(id)).toBitmap(ICON, ICON)
+        return CarIcon.Builder(IconCompat.createWithBitmap(picture)).setTint(CarColor.DEFAULT).build()
+    }
 
     private companion object {
         /** Fewest milliseconds between two updates. */
         const val PACE = 1_000L
         const val CLOCK = 15_000L
+
+        /** Pixels. Sharp in a row, and small enough to send several at once. */
+        const val ICON = 96
     }
 }
