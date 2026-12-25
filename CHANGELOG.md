@@ -2,7 +2,13 @@
 
 Dates are the days of the commits. Every version so far was for internal testing.
 
-## 0.9.2 (version code 10) – not released yet
+## 0.10.0 (version code 11) – not released yet
+
+### Added
+- **Gauges** for driving, in `personal`: tap **Vehicle** for fuel, range, outside temperature, gear, the distance of this drive and its average fuel
+  use, as six large tiles. Low fuel turns its gauge yellow.
+
+## 0.9.2 (10) – 25 December 2026
 - Driving screens show the right icons after an update.
 
 ## 0.9.1 (9) – 25 December 2026

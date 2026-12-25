@@ -17,8 +17,8 @@ import io.github.ajmcastro.telemetrydashboard.carapp.vehicleLine
 import io.github.ajmcastro.telemetrydashboard.carapp.weatherLines
 import io.github.ajmcastro.telemetrydashboard.ui.setup.SetupActivity
 
-/** First screen while driving: everything in four lines. The first three lead to more. */
-class NowScreen(carContext: CarContext, live: Live) : LiveScreen(carContext, live) {
+/** First screen while driving: everything in four lines. They lead to more. */
+class NowScreen(carContext: CarContext, live: Live) : ListScreen(carContext, live) {
     override fun lines(): List<Line> {
         val now = live.clock()
         val weather = live.weather.value
@@ -47,6 +47,7 @@ class NowScreen(carContext: CarContext, live: Live) : LiveScreen(carContext, liv
         0 -> { -> screenManager.push(HoursScreen(carContext, live)) }
         1 -> { -> screenManager.push(AheadScreen(carContext, live)) }
         2 -> { -> screenManager.push(AlertsScreen(carContext, live)) }
+        3 -> Extras.gauges?.let { gauges -> { -> screenManager.push(gauges(carContext, live)) } }
         else -> null
     }
 

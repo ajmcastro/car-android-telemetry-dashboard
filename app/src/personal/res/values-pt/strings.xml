@@ -78,4 +78,13 @@
     <string name="weather_forecast_here">Previsão aqui</string>
     <string name="rain_hint">Quanto mais alta a coluna, mais quente. As barras mostram a chuva em mm por hora.</string>
     <string name="chart_spoken">%1$s entre %2$s e %3$s</string>
+    <string name="gauges_title">Indicadores</string>
+    <string name="gauge_gear">Mudança</string>
+    <string name="gear_park">Estacionar</string>
+    <string name="gear_reverse">Marcha-atrás</string>
+    <string name="gear_neutral">Ponto morto</string>
+    <string name="gear_drive">Condução</string>
+    <string name="gauge_litres">litros</string>
+    <string name="gauge_of_litres">de %1$d L</string>
+    <string name="gauge_use_later">Após 20 km</string>
 </resources>

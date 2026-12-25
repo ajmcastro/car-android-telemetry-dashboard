@@ -1,5 +1,6 @@
 package io.github.ajmcastro.telemetrydashboard.carapp.screens
 
+import android.graphics.Bitmap
 import androidx.annotation.DrawableRes
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
@@ -37,13 +38,16 @@ class Live(
 data class Line(val title: String, val texts: List<String>, @param:DrawableRes val icon: Int? = null)
 
 /**
- * A list that follows the values.
+ * A screen that follows the values.
  *
- * Titles and the number of rows must not change while a screen is open: the host counts that as a new template and
+ * @param T one row or tile. Titles and their number must not change while a screen is open: the host counts that as a new template and
  * closes the app after five.
  */
-abstract class LiveScreen(carContext: CarContext, protected val live: Live) : Screen(carContext) {
-    private var shown: List<Line>? = null
+abstract class LiveScreen<T>(carContext: CarContext, protected val live: Live) : Screen(carContext) {
+    private var shown: List<T>? = null
+
+    /** Fewest milliseconds between two updates. */
+    protected open val pace = 1_000L
 
     init {
         lifecycleScope.launch {
@@ -53,20 +57,43 @@ abstract class LiveScreen(carContext: CarContext, protected val live: Live) : Sc
                 combine(live.snapshots, live.weather, live.insights, time) { _, _, _, _ -> lines() }.conflate().collect {
                     if (it != shown) {
                         invalidate()
-                        delay(PACE)
+                        delay(pace)
                     }
                 }
             }
         }
     }
 
-    protected abstract fun lines(): List<Line>
+    protected abstract fun lines(): List<T>
 
+    /** What goes to the host now. */
+    protected fun show(): List<T> = lines().also { shown = it }
+
+    /**
+     * In the host's own colour, which fits day and night.
+     *
+     * The picture itself is sent, not its resource number: numbers change with an update, and the host of a real car then
+     * showed the pictures that had these numbers before.
+     */
+    protected fun icon(picture: Bitmap, color: CarColor = CarColor.DEFAULT): CarIcon =
+        CarIcon.Builder(IconCompat.createWithBitmap(picture)).setTint(color).build()
+
+    protected fun icon(id: Int): CarIcon = icon(checkNotNull(carContext.getDrawable(id)).toBitmap(ICON, ICON))
+
+    private companion object {
+        const val CLOCK = 15_000L
+
+        /** Pixels. Sharp in a row, and small enough to send several at once. */
+        const val ICON = 96
+    }
+}
+
+/** A list of rows. */
+abstract class ListScreen(carContext: CarContext, live: Live) : LiveScreen<Line>(carContext, live) {
     protected open fun onClick(index: Int): (() -> Unit)? = null
 
     protected fun list(): ItemList {
-        val now = lines()
-        shown = now
+        val now = show()
         return ItemList.Builder().apply {
             now.forEachIndexed { index, line ->
                 addItem(
@@ -87,24 +114,4 @@ abstract class LiveScreen(carContext: CarContext, protected val live: Live) : Sc
     @Suppress("DEPRECATION")
     protected fun page(title: String): ListTemplate =
         ListTemplate.Builder().setSingleList(list()).setTitle(title).setHeaderAction(Action.BACK).build()
-
-    /**
-     * In the host's own colour, which fits day and night.
-     *
-     * The picture itself is sent, not its resource number: numbers change with an update, and the host of a real car then
-     * showed the pictures that had these numbers before.
-     */
-    protected fun icon(id: Int): CarIcon {
-        val picture = checkNotNull(carContext.getDrawable(id)).toBitmap(ICON, ICON)
-        return CarIcon.Builder(IconCompat.createWithBitmap(picture)).setTint(CarColor.DEFAULT).build()
-    }
-
-    private companion object {
-        /** Fewest milliseconds between two updates. */
-        const val PACE = 1_000L
-        const val CLOCK = 15_000L
-
-        /** Pixels. Sharp in a row, and small enough to send several at once. */
-        const val ICON = 96
-    }
 }

@@ -1,7 +1,9 @@
 package io.github.ajmcastro.telemetrydashboard.data.history
 
 import io.github.ajmcastro.telemetrydashboard.domain.trips.Trip
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -15,6 +17,19 @@ import org.robolectric.annotation.Config
 @Config(sdk = [33])
 class HistoryTest {
     private val context = RuntimeEnvironment.getApplication()
+
+    @Test
+    fun `the newest trip is known while recording, until it is deleted`() = runBlocking {
+        val database = TripDatabase(context)
+        val history = History(context, database)
+        val trip = database.begin(Trip(start = 1, end = 1))
+        val recording = launch { history.record() }
+        assertEquals(trip, history.newest.first { it != null })
+        recording.cancelAndJoin()
+        history.delete(trip)
+        assertEquals(null, history.newest.value)
+        database.close()
+    }
 
     @Test
     fun `damaged storage empties the history but ends nothing`() = runBlocking {

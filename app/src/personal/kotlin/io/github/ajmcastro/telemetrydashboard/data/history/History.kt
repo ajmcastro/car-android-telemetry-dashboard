@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -23,6 +24,11 @@ import kotlinx.coroutines.withContext
 class History internal constructor(private val context: Context, private val database: TripDatabase = TripDatabase(context)) {
     private val changes = MutableStateFlow(0)
 
+    private val _newest = MutableStateFlow<Trip?>(null)
+
+    /** The trip that is being recorded, or the last one. Known once recording has begun. */
+    val newest: StateFlow<Trip?> = _newest
+
     /** One after another, so that deleting and recording never meet. */
     private val disk = Dispatchers.IO.limitedParallelism(1)
 
@@ -31,9 +37,15 @@ class History internal constructor(private val context: Context, private val dat
 
     suspend fun load(trip: Trip): TripRecord = withContext(disk) { safely(TripRecord(trip, emptyList(), emptyList())) { database.record(trip) } }
 
-    suspend fun delete(trip: Trip) = change { database.delete(trip.id) }
+    suspend fun delete(trip: Trip) = change {
+        database.delete(trip.id)
+        _newest.update { if (it?.id == trip.id) null else it }
+    }
 
-    suspend fun deleteAll() = change { database.deleteAll() }
+    suspend fun deleteAll() = change {
+        database.deleteAll()
+        _newest.value = null
+    }
 
     /** Records until it is cancelled. Without room to write there are no trips, but the rest of the app goes on. */
     suspend fun record() = withContext(disk) {
@@ -58,6 +70,7 @@ class History internal constructor(private val context: Context, private val dat
             val newest = recorder.current
             if (newest != stored) {
                 stored = newest
+                _newest.value = newest
                 changes.update { it + 1 }
             }
             delay(1_000)

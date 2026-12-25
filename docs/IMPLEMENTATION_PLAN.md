@@ -350,6 +350,7 @@ hierarchy, wording and icons. While parked, the design is ours.
 | Next hours | `GridTemplate` or `ListTemplate` | Time, icon, temperature, rain |
 | Ahead | `ListTemplate` | Points ahead with expected conditions |
 | Alerts | `ListTemplate` → `MessageTemplate` | Active insights; one tap for the reason |
+| Gauges, `personal` only | `GridTemplate` | Fuel, range, outside temperature, gear, distance and average use of this drive |
 
 Limits that shape it:
 
@@ -654,6 +655,10 @@ secret or personal data is in the repository.
   80 openings Google's process runs out of memory and restarts, in about a second. The list stays visible, the app goes on, and no point of a trip is
   lost. The newer host of the API 35 emulator (1.007.991) doesn't do it. The car has a newer one still (1.007.1030092687).
 - 🚗 Read by day and by night (0.9.1), says the owner.
+- **Gauges, added in 0.10.0** (owner, 25 December 2026): opened from "Vehicle", drawn by the app and sent as pictures, because the ready-made progress bar needs
+  Car API 9 and this car has 8. Only values that this car gives; coolant temperature isn't one of them ([5.1](#51-where-each-signal-comes-from)).
+  Measured with a value that changes every second: the host with API 33 shows a new one every 3 seconds, the newer host with API 35 every 10. "Back"
+  answers within a second in both. With Gauges open, a low fuel alert came 61 seconds after the level fell, 60 of which the rule waits on purpose.
 
 **Verification**
 - Screen tests with `app-testing`, including template refresh and depth limits.

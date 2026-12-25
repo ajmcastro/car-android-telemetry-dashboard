@@ -15,7 +15,7 @@ import io.github.ajmcastro.telemetrydashboard.domain.weather.Place
 import java.util.Date
 
 /** The next hours where the car is. The hours stay those of the moment when the screen was opened. */
-class HoursScreen(carContext: CarContext, live: Live) : LiveScreen(carContext, live) {
+class HoursScreen(carContext: CarContext, live: Live) : ListScreen(carContext, live) {
     private val first = live.clock() / HOUR * HOUR + HOUR
 
     override fun lines(): List<Line> {
@@ -42,7 +42,7 @@ class HoursScreen(carContext: CarContext, live: Live) : LiveScreen(carContext, l
 }
 
 /** Straight on in 10, 20 and 30 minutes, and at the saved places. */
-class AheadScreen(carContext: CarContext, live: Live) : LiveScreen(carContext, live) {
+class AheadScreen(carContext: CarContext, live: Live) : ListScreen(carContext, live) {
     override fun lines(): List<Line> {
         val weather = live.weather.value
         val now = live.clock()
@@ -68,7 +68,7 @@ class AheadScreen(carContext: CarContext, live: Live) : LiveScreen(carContext, l
 }
 
 /** Every rule with what it says now, also when it can't say anything. */
-class AlertsScreen(carContext: CarContext, live: Live) : LiveScreen(carContext, live) {
+class AlertsScreen(carContext: CarContext, live: Live) : ListScreen(carContext, live) {
     override fun lines(): List<Line> {
         val insights = live.insights.value
         // Lost data shows as "can't be checked" in the rows that need it.

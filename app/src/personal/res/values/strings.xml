@@ -89,4 +89,16 @@
     <string name="rain_hint">The higher a column, the warmer. Bars show rain in mm per hour.</string>
     <string name="unit_plain" translatable="false">%1$.1f</string>
     <string name="chart_spoken">%1$s between %2$s and %3$s</string>
+    <string name="gauges_title">Gauges</string>
+    <string name="gauge_gear">Gear</string>
+    <string name="gear_park">Park</string>
+    <string name="gear_reverse">Reverse</string>
+    <string name="gear_neutral">Neutral</string>
+    <string name="gear_drive">Drive</string>
+    <string name="gauge_litres">litres</string>
+    <string name="gauge_of_litres">of %1$d L</string>
+    <string name="gauge_use_later">After 20 km</string>
+    <string name="gauge_km" translatable="false">km</string>
+    <string name="gauge_celsius" translatable="false">°C</string>
+    <string name="gauge_use" translatable="false">L/100 km</string>
 </resources>
