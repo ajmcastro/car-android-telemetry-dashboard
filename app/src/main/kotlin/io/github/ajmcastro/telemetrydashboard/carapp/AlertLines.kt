@@ -15,7 +15,7 @@ fun alertLines(context: Context, insights: Insights): List<String> {
     val others = insights.active.size - 1
     return listOf(
         if (others > 0) context.getString(R.string.alert_more, what, others) else what,
-        context.getString(first.kind.action),
+        context.getString(first.action),
     )
 }
 
@@ -51,7 +51,10 @@ fun Insight.measured(context: Context): String? = value?.let {
     }
 }
 
-val InsightKind.action
+/** For something still ahead, it is too early for the advice itself. */
+val Insight.action get() = if (minutes > 0) R.string.alert_ahead_action else kind.action
+
+private val InsightKind.action
     get() = when (this) {
         InsightKind.ICE -> R.string.alert_ice_action
         InsightKind.HEAVY_RAIN -> R.string.alert_rain_action

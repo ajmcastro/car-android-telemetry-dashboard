@@ -102,7 +102,7 @@ class NowScreenTest {
     fun `shows the first alert and what to do`() {
         assertEquals(listOf("Possible ice · 2 °C", "Slow down and brake gently"), alerts(Insight(InsightKind.ICE, 2.0)))
         assertEquals(
-            listOf("Heavy rain in about 20 min · 12 mm/h (+1)", "Leave more distance"),
+            listOf("Heavy rain in about 20 min · 12 mm/h (+1)", "Be ready to slow down"),
             alerts(Insight(InsightKind.HEAVY_RAIN, 12.0, 20), Insight(InsightKind.LOW_FUEL, 9.0)),
         )
     }
@@ -130,7 +130,7 @@ class NowScreenTest {
         mapOf(
             "Meteorologia" to listOf("12 °C · Chuva · Rajadas 45 km/h", "Há 30 min · Weather data by Open-Meteo.com"),
             "Mais à frente" to listOf("Conhecido após alguns minutos de viagem"),
-            "Avisos" to listOf("Vento lateral forte dentro de 10 min · 70 km/h", "Mantenha as duas mãos no volante"),
+            "Avisos" to listOf("Vento lateral forte dentro de 10 min · 70 km/h", "Prepare-se para abrandar"),
             "Veículo" to listOf("88 km/h · Exterior 18 °C · Combustível 17 L · Autonomia 180 km"),
         ),
         rows(

@@ -33,7 +33,8 @@ internal class Situation(val car: TelemetrySnapshot, report: WeatherReport, now:
     val road: List<Outlook> = if (report.fetchedAt == null || now - report.fetchedAt !in 0..Thresholds.FORECAST_AGE) emptyList() else {
         val here = report.here?.at(now)
         if (here == null) emptyList() else listOf(Outlook(0, here)) +
-            report.ahead.mapNotNull { point -> point.forecast.at(now + point.minutes * 60_000L)?.let { Outlook(point.minutes, it) } }
+            // Straight on may lead out to sea. Its weather is not that of any road.
+            report.ahead.filter { !it.forecast.water }.mapNotNull { point -> point.forecast.at(now + point.minutes * 60_000L)?.let { Outlook(point.minutes, it) } }
     }
 }
 

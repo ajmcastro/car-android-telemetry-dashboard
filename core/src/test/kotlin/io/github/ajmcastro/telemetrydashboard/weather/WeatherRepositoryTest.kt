@@ -173,6 +173,20 @@ class WeatherRepositoryTest {
     }
 
     @Test
+    fun `an old first position doesn't delay the forecast for here`() = runTest {
+        watch()
+        at(start)
+        advanceTimeBy(2_000)
+        val here = start.moved(180.0, 500.0)
+        at(here)
+        assertEquals(WeatherState.LOADING, seen.state)
+        advanceTimeBy(16_000)
+        assertEquals(WeatherState.READY, seen.state)
+        assertTrue(seen.here!!.place.distanceTo(here) < 2)
+        assertEquals(2, asked.size)
+    }
+
+    @Test
     fun `saved places come along, also without a position`() = runTest {
         places.value = mapOf(Place.HOME to Position(41.111, -21.0))
         where.value = Whereabouts.NotAllowed

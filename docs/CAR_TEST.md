@@ -3,7 +3,7 @@
 What only a real car can answer. Emulator results don't count here.
 
 **Status: run on 24 December 2026 with 0.1.1 and 0.1.2. Everything passed except the adapter, which the car refuses.**
-The [drive with 0.2.0](#live-data-020) passed the same day.
+The [drive with 0.2.0](#live-data-020) passed the same day, and the [drive with 0.4.0](#weather-and-alerts-030) in the night after it.
 The result columns below are empty for the next car.
 
 > [!WARNING]
@@ -57,8 +57,8 @@ The check for M3. It needs a drive of about 30 minutes, with **a passenger** who
 **Also seen**
 - The car also offers the speed of its dial (`PERF_VEHICLE_SPEED_DISPLAY`). Whether it differs from the measured speed while
   moving isn't known.
-- **Open: range.** The instrument panel showed 170 km in one photo, and the car gave apps 155.5 km in another, both parked at
-  15 °C. The photos carry no time, so they may be from different moments, or the panel may calculate differently.
+- **Range, settled on 25 December 2026.** The instrument panel showed 170 km and the car gave apps 155.5 km. The panel moves in steps of
+  10 km until the reserve, says the owner from the car's manual. Apps get the finer value.
 - Not covered: motorway speed. The drive stayed below 55 km/h.
 
 ## Weather and alerts (0.3.0)
@@ -68,12 +68,12 @@ everything on the screen.
 
 | # | Do | Expected | Result |
 |---|---|---|---|
-| 17 | Parked: open **Canopy**, tap **Set up**. If "Location" isn't "Allowed", tap **Allow access** | "Allowed". "Approximate" works too, with later alerts | |
-| 18 | Look at "Weather" | Temperature and sky that fit, and "Weather data by Open-Meteo.com", within about a minute under open sky | |
-| 19 | Drive at least 15 km away, then look again | The weather of the new place, without an age beside it | |
-| 20 | Look at "Alerts" during the drive | "No alerts" in calm weather. If an alert appears: photograph it, and note whether it was true | |
-| 21 | Parked: compare "Range" with the instrument panel **at the same moment** | Settles the open question above | |
-| 22 | Optional: choose **Demo: storm ahead** and drive or wait three minutes | "Heavy rain in about 30 min" or less. Then choose **My car** again | |
+| 17 | Parked: open **Canopy**, tap **Set up**. If "Location" isn't "Allowed", tap **Allow access** | "Allowed". "Approximate" works too, with later alerts | Passed: "Allowed", precise |
+| 18 | Look at "Weather" | Temperature and sky that fit, and "Weather data by Open-Meteo.com", within about a minute under open sky | Passed: temperature and "Clear" |
+| 19 | Drive at least 15 km away, then look again | The weather of the new place, without an age beside it | Passed |
+| 20 | Look at "Alerts" during the drive | "No alerts" in calm weather. If an alert appears: photograph it, and note whether it was true | Passed. "Fog in about 30 min" appeared, with a visibility of 100 m, then 1100 m, and ended. Whether there was fog isn't known |
+| 21 | Parked: compare "Range" with the instrument panel **at the same moment** | Settles the open question above | Settled, see above |
+| 22 | Optional: choose **Demo: storm ahead** and drive or wait three minutes | "Heavy rain in about 30 min" or less. Then choose **My car** again | Not done |
 
 ### Driving screens (0.4.0)
 
@@ -81,11 +81,14 @@ A first part of M5. Everything on the screen is for **the passenger**.
 
 | # | Do | Expected | Result |
 |---|---|---|---|
-| 23 | While driving, open **Weather**, **Ahead** and **Alerts** and go back, at least six times in all | The app stays open and answers within two seconds | |
-| 24 | After ten minutes at a steady pace, look at **Ahead** | Weather for 10, 20 and 30 minutes. Note whether it was true when you got there | |
-| 25 | Leave **Next hours** open for a few minutes | Nothing jumps, no message from the car | |
-| 26 | Keep the map in front. If an alert comes, look at the bell | A notification with the alert. Note whether it also pops up or makes a sound | |
-| 27 | Judge the text from the passenger's seat, by day and by night | Readable at a glance | |
+| 23 | While driving, open **Weather**, **Ahead** and **Alerts** and go back, at least six times in all | The app stays open and answers within two seconds | Passed |
+| 24 | After ten minutes at a steady pace, look at **Ahead** | Weather for 10, 20 and 30 minutes. Note whether it was true when you got there | Passed. One forecast for 30 minutes ahead was probably at sea, fixed in 0.4.1 |
+| 25 | Leave **Next hours** open for a few minutes | Nothing jumps, no message from the car | Passed |
+| 26 | Keep the map in front. If an alert comes, look at the bell | A notification with the alert. Note whether it also pops up or makes a sound | Passed: the alert was in the notification list with Google Maps in front. Pop-up and sound not noted |
+| 27 | Judge the text from the passenger's seat, by day and by night | Readable at a glance | Passed by night. By day still open |
+
+**The drive of 24 to 25 December 2026, with 0.4.0:** 18 min 10 s moving, 9.0 speed updates per second, longest gap 0.2 s, top speed 105 km/h,
+gears 1 to 6.
 
 Before you publish a photo of the weather, remember that it hints at where you are.
 

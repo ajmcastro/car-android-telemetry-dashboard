@@ -43,7 +43,7 @@ class OpenMeteoService(private val endpoint: String = "https://api.open-meteo.co
     }
 
     @Serializable
-    private class Answer(@SerialName("minutely_15") val quarters: Table, @SerialName("hourly") val hours: Table)
+    private class Answer(val elevation: Double? = null, @SerialName("minutely_15") val quarters: Table, @SerialName("hourly") val hours: Table)
 
     @Serializable
     private class Table(
@@ -57,6 +57,7 @@ class OpenMeteoService(private val endpoint: String = "https://api.open-meteo.co
         @SerialName("wind_gusts_10m") val gusts: List<Double?>,
         @SerialName("wind_direction_10m") val windFrom: List<Double?>,
         val visibility: List<Double?>,
+        @SerialName("is_day") val day: List<Int?>,
     ) {
         /**
          * Rain, snow, gusts and the weather code describe the time *before* each stamp, the rest the moment itself. So a
@@ -69,21 +70,24 @@ class OpenMeteoService(private val endpoint: String = "https://api.open-meteo.co
                 sky = code[i + 1]?.let(Sky::of),
                 temperature = temperature[i], dewPoint = dewPoint[i], humidity = humidity[i],
                 precipitation = precipitation[i + 1]?.times(perHour), snow = snowfall[i + 1]?.times(perHour),
-                gusts = gusts[i + 1], windFrom = windFrom[i], visibility = visibility[i],
+                gusts = gusts[i + 1], windFrom = windFrom[i], visibility = visibility[i], day = day[i]?.let { it == 1 },
             )
         }
     }
 
     companion object {
         private const val VALUES = "temperature_2m,dew_point_2m,relative_humidity_2m,precipitation,snowfall,weather_code," +
-            "wind_gusts_10m,wind_direction_10m,visibility"
+            "wind_gusts_10m,wind_direction_10m,visibility,is_day"
+
+        /** The height of every point at sea, in metres. Low land is hardly ever exactly this. */
+        private const val SEA = 0.0
         private val json = Json { ignoreUnknownKeys = true }
 
         /** One place comes as an object, several as a list. */
         internal fun parse(text: String, places: List<Position>): List<Forecast> = try {
             val root = json.parseToJsonElement(text)
             (root as? JsonArray ?: listOf(root)).map { json.decodeFromJsonElement(Answer.serializer(), it) }
-                .zip(places) { answer, place -> Forecast(place, answer.quarters.slots(), answer.hours.slots()) }
+                .zip(places) { answer, place -> Forecast(place, answer.quarters.slots(), answer.hours.slots(), water = answer.elevation == SEA) }
         } catch (e: IllegalArgumentException) {
             throw IOException("Unreadable forecast", e)
         } catch (e: IndexOutOfBoundsException) {

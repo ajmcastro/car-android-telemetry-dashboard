@@ -73,11 +73,22 @@ class DetailScreensTest {
     }
 
     @Test
+    fun `says so when straight on is the sea`() {
+        weather.value = WeatherReport(
+            WeatherState.READY, forecast(5), listOf(Ahead(10, forecast(6)), Ahead(20, forecast(14).copy(water = true))), fetchedAt = now,
+        )
+        assertEquals("Straight on is the sea", AheadScreen(context, live).rows()["In about 20 min"]!!.single())
+        assertEquals("In about 10 min: 6 °C · Rain", NowScreen(context, live).rows()["Ahead"]!!.single())
+        weather.value = weather.value.copy(ahead = weather.value.ahead.drop(1))
+        assertEquals("Straight on is the sea", NowScreen(context, live).rows()["Ahead"]!!.single())
+    }
+
+    @Test
     fun `every alert says what it knows`() {
         insights.value = Insights(listOf(Insight(InsightKind.HEAVY_RAIN, 12.0, 20)), setOf(InsightKind.LOW_FUEL))
         val rows = AlertsScreen(context, live).rows()
         assertTrue(rows.size <= 6)
-        assertEquals(listOf("In about 20 min · 12 mm/h", "Leave more distance"), rows["Heavy rain"])
+        assertEquals(listOf("In about 20 min · 12 mm/h", "Be ready to slow down"), rows["Heavy rain"])
         assertEquals(listOf("Can't be checked now"), rows["Low fuel"])
         assertEquals(listOf("No alert"), rows["Fog"])
     }

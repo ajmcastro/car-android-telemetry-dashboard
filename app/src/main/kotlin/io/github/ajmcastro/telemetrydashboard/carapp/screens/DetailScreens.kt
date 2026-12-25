@@ -26,7 +26,7 @@ class HoursScreen(carContext: CarContext, live: Live) : LiveScreen(carContext, l
             Line(
                 DateFormat.getTimeFormat(carContext).format(Date(start)),
                 listOf(slotLine(carContext, slot, weather.demo) ?: carContext.getString(R.string.forecast_none)),
-                slot?.sky.icon,
+                slot.icon,
             )
         }
     }
@@ -47,17 +47,19 @@ class AheadScreen(carContext: CarContext, live: Live) : LiveScreen(carContext, l
         val weather = live.weather.value
         val now = live.clock()
         val road = listOf(10, 20, 30).map { minutes ->
-            val slot = weather.ahead.firstOrNull { it.minutes == minutes }?.forecast?.at(now + minutes * 60_000L)
+            val there = weather.ahead.firstOrNull { it.minutes == minutes }?.forecast
+            val slot = there?.takeIf { !it.water }?.at(now + minutes * 60_000L)
+            val nothing = if (there?.water == true) R.string.ahead_water else R.string.ahead_none
             Line(
                 carContext.getString(R.string.ahead_minutes, minutes),
-                listOf(slotLine(carContext, slot, weather.demo) ?: carContext.getString(R.string.ahead_none)), slot?.sky.icon,
+                listOf(slotLine(carContext, slot, weather.demo) ?: carContext.getString(nothing)), slot.icon,
             )
         }
         return road + Place.entries.map { place ->
             val slot = weather.places[place]?.at(now)
             Line(
                 carContext.getString(if (place == Place.HOME) R.string.place_home_now else R.string.place_work_now),
-                listOf(slotLine(carContext, slot, weather.demo) ?: carContext.getString(R.string.place_none)), slot?.sky.icon,
+                listOf(slotLine(carContext, slot, weather.demo) ?: carContext.getString(R.string.place_none)), slot.icon,
             )
         }
     }
@@ -75,7 +77,7 @@ class AlertsScreen(carContext: CarContext, live: Live) : LiveScreen(carContext, 
             val texts = when {
                 alert != null -> listOf(
                     listOfNotNull(alert.whenAhead(carContext), alert.measured(carContext)).joinToString(" · "),
-                    carContext.getString(kind.action),
+                    carContext.getString(alert.action),
                 )
                 kind in insights.unchecked -> listOf(carContext.getString(R.string.alert_unknown))
                 else -> listOf(carContext.getString(R.string.alert_no))

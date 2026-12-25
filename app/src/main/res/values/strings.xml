@@ -116,4 +116,6 @@
     <string name="alert_now">Here and now</string>
     <string name="alert_in">In about %1$d min</string>
     <string name="alert_channel">Weather and car alerts</string>
+    <string name="ahead_water">Straight on is the sea</string>
+    <string name="alert_ahead_action">Be ready to slow down</string>
 </resources>

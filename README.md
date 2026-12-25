@@ -4,8 +4,8 @@
 built-in (Android Automotive OS).
 
 > [!NOTE]
-> **Status: early development.** The driving screen shows the weather, the most important alert and live vehicle
-> data, or a simulated drive. The other driving screens, the parked dashboard and trips don't exist yet. **Canopy Check**, a parked screen, shows what your car allows. Progress is in the
+> **Status: early development.** The driving screens show the weather here and ahead, alerts and live vehicle
+> data, or a simulated drive. The parked dashboard and trips don't exist yet. **Canopy Check**, a parked screen, shows what your car allows. Progress is in the
 > [implementation plan](docs/IMPLEMENTATION_PLAN.md).
 
 > [!IMPORTANT]

@@ -4,7 +4,7 @@
 weather and short driver alerts while driving, and a full telemetry dashboard while parked. First target: a 2026 Mazda CX-5 with Google
 built-in, installed through Google Play internal testing.
 
-**Status: M1 to M3 done. M4 built (0.3.0) and M5 begun (0.4.0), both waiting for a drive.** Milestones start only when the owner says so, one at a time, and each ends
+**Status: M1 to M4 done. M5 is under way: the screens passed a night drive (0.4.0), and 0.4.1 fixes what it showed.** Milestones start only when the owner says so, one at a time, and each ends
 with something that can be run and reviewed.
 
 **Changed after the car test of 24 December 2026:** the Mazda refuses the OBD adapter, so version 1 uses the car's own data.
@@ -291,12 +291,13 @@ A value counts as old when the car no longer confirms it: speed after 3 s, the r
 - **Open-Meteo**, without a key. Free use is limited to non-commercial purposes and under 10,000 calls a day, and its data
   needs attribution, shown in the app and README. An app with ads or payments would need another arrangement.
 - Refreshed every 15 minutes, or as soon as a point that matters lies 10 km from the last ones: here, on the way, or a saved
-  place. Never more often than every two minutes. After a failure it waits 30 s, then twice as long each time, up to 15
+  place. Never more often than every two minutes, except when there is nothing to show for where the car is. After a failure it waits 30 s, then twice as long each time, up to 15
   minutes.
 - One request brings two hours in quarters and twelve hours, for up to six points. Rain, snow, gusts and the weather code
   describe the time **before** their stamp, so they are moved to the interval where they belong.
 - **Points ahead** lie 10, 20 and 30 minutes down a straight line, from the course and speed of the last four minutes. Standing
-  still, there are none. The road may bend: this is a guess, and the alert says "about".
+  still, there are none. The road may bend: this is a guess, and the alert says "about". A point at sea (height exactly 0 m) counts for
+  no alert, and the screen says so.
 - The last forecast is kept for twelve hours and shown with its age when offline. Alerts trust it for one hour. More than 25 km
   away from where it was made for, it isn't shown.
 - **Location:** precise is asked for, approximate is enough. With approximate, Android blurs the position by about 2 km and gives
@@ -458,7 +459,7 @@ those for vehicle data, the service and the forecast; `personal` also has those 
 | ✅ | [M1](#m1--project-setup-and-open-source-baseline) Setup and OSS baseline | Clone, build and launch an empty template app | S | |
 | ✅ | [M2](#m2--first-contact-with-the-car) First contact with the car | Know what this Mazda allows | S | 🚗 |
 | ✅ | [M3](#m3--domain-and-telemetry) Domain and telemetry | Receive live or simulated signals | M | 🚗 |
-| 🔨 | [M4](#m4--weather-and-insights) Weather and insights | Get correct alerts from vehicle and weather data | M | 🚗 |
+| ✅ | [M4](#m4--weather-and-insights) Weather and insights | Get correct alerts from vehicle and weather data | M | 🚗 |
 | 🔨 | [M5](#m5--driving-ui) Driving UI | Use the app while driving | M | 🚗 |
 | ⬜ | [M6](#m6--parked-dashboard) Parked dashboard | Explore everything while parked | L | 🚗 |
 | ⬜ | [M7](#m7--trips-and-history) Trips and history | Look back at drives | M | 🚗 |
@@ -565,8 +566,8 @@ secret or personal data is in the repository.
 **State on 24 December 2026: done with 0.2.0**
 - 🚗 The [drive](CAR_TEST.md#live-data-020) passed: values in step with the car, also after the map and after a restart. It had
   16 minutes of movement below 55 km/h, not the 30 minutes planned; M5 brings the next drive.
-- **Open:** the range given to apps may differ from the one on the instrument panel. Compare both at the same moment on the
-  next drive. Until then no alert may depend on range; low fuel uses the level.
+- **Range, settled on 25 December 2026:** apps get a finer value than the instrument panel, which moves in steps of 10 km until the
+  reserve, says the owner from the car's manual. Low fuel still uses the level.
 - The core tests cover units, ageing, computed values, both fuel units, failing sources and every scenario.
 - On emulators with API 33 and 35: values follow the car, the service goes on behind other apps and ends a minute after the
   ignition, driving blocks the setup screen, and refusing everything leaves a working app that says what is missing.
@@ -595,7 +596,10 @@ secret or personal data is in the repository.
 - With the network off, the last forecast appears with its age.
 - 🚗 On the next drive, the weather line fits the place and the sky, also away from where the drive began.
 
-**State on 24 December 2026: built as 0.3.0, the drive is open**
+**State on 25 December 2026: done**
+- 🚗 The [drive](CAR_TEST.md#weather-and-alerts-030) with 0.4.0 passed, says the owner: 18 minutes of movement, up to 105 km/h, at night in
+  clear weather.
+- **To watch in M8:** the forecast said 8 °C where the car measured 11 to 12 °C. The ice rule uses the car's own value first.
 - Every rule has the three tests. The weather client is tested against a recorded answer of Open-Meteo on a server inside the
   test. An hour of the normal simulated drive raises nothing, with every rule able to check.
 - On emulators with API 33 and 35: live forecast, points ahead while moving, recovery after a lost network, the forecast with its
@@ -615,12 +619,18 @@ secret or personal data is in the repository.
 
 **Key files:** `carapp/screens/*`, `carapp/InsightNotifier.kt`
 
-**State on 24 December 2026: first part built as 0.4.0, started before M4's drive so that one trip tests both**
+**State on 25 December 2026: the screens passed a drive with 0.4.0. 0.4.1 is built, not yet driven**
+- 🚗 The [drive](CAR_TEST.md#driving-screens-040) at night passed, says the owner. A real fog alert appeared among the car's notifications
+  while the map was in front.
+- The photos led to four changes in 0.4.1: a moon for clear nights; points at sea no longer count (a point ahead was 14 °C at night with
+  8 °C around the car, probably at sea); an alert that is still ahead says "Be ready to slow down" instead of what to do inside it;
+  and the text of a notification follows the alert, without a new sound and not after it was dismissed.
 - Now, Next hours, Ahead and Alerts are lists whose titles never change while they are open. Icons take the host's colour.
 - The service posts a notification for each new alert and removes it when the alert ends. On the emulators (API 33 and 35) it
   appears behind the bell, not as a pop-up.
 - On both emulators: ten visits to detail screens while driving, the storm demo and its notifications, no crash.
-- **Open:** the hour of driving against the template limit, start and answer times, portrait, pictures by day, and the 🚗 check.
+- Portrait works on the emulator with API 35.
+- **Open:** the hour of driving against the template limit, start and answer times, and reading the screens by day.
 
 **Verification**
 - Screen tests with `app-testing`, including template refresh and depth limits.

@@ -49,6 +49,8 @@ class OpenMeteoServiceTest {
         assertEquals(cities[0], berlin.place)
         assertEquals(8, berlin.quarters.size)
         assertEquals(12, bergen.hours.size)
+        assertFalse(berlin.water || bergen.water)
+        assertEquals(false, berlin.quarters[0].day)
         assertEquals(7.0, bergen.quarters[0].temperature!!, 0.0)
         assertEquals(12_400.0, bergen.quarters[0].visibility!!, 0.0)
     }
@@ -66,8 +68,8 @@ class OpenMeteoServiceTest {
     fun `amounts become rates per hour, and gaps stay gaps`() {
         fun table(step: Int) = """{"time":[0,$step],"temperature_2m":[1,2],"dew_point_2m":[0,0],"relative_humidity_2m":[90,91],
             "precipitation":[9,2.5],"snowfall":[9,0.5],"weather_code":[0,65],"wind_gusts_10m":[1,70],
-            "wind_direction_10m":[10,20],"visibility":[null,null]}"""
-        body = """{"minutely_15":${table(900)},"hourly":${table(3600)}}"""
+            "wind_direction_10m":[10,20],"visibility":[null,null],"is_day":[0,1]}"""
+        body = """{"elevation":0.0,"minutely_15":${table(900)},"hourly":${table(3600)}}"""
         val forecast = runBlocking { service.forecasts(cities.take(1)) }.single()
         val quarter = forecast.quarters.single()
         assertEquals(10.0, quarter.precipitation!!, 0.0)
@@ -75,6 +77,8 @@ class OpenMeteoServiceTest {
         assertEquals(70.0, quarter.gusts!!, 0.0)
         assertEquals(Sky.HEAVY_RAIN, quarter.sky)
         assertEquals(null, quarter.visibility)
+        assertEquals(false, quarter.day)
+        assertTrue("height 0 is the sea", forecast.water)
         assertEquals(2.5, forecast.hours.single().precipitation!!, 0.0)
         assertEquals("quarters first", quarter, forecast.at(0))
         assertEquals("then hours", forecast.hours.single(), forecast.at(900_000))

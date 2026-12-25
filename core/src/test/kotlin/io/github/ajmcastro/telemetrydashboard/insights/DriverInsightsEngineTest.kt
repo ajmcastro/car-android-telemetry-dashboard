@@ -120,6 +120,13 @@ class DriverInsightsEngineTest {
     }
 
     @Test
+    fun `the weather at sea concerns no road`() {
+        val bad = fine.copy(precipitation = 20.0, gusts = 90.0, visibility = 100.0, sky = Sky.FREEZING_RAIN)
+        val result = last(60) { weather().copy(ahead = listOf(Ahead(20, bad.forecast().copy(water = true)))) }
+        assertEquals(Insights(emptyList(), emptySet()), result)
+    }
+
+    @Test
     fun `ordinary rain is no alert`() = assertEquals(emptyList<InsightKind>(), last(60) { weather(fine.copy(precipitation = 7.0)) }.kinds())
 
     @Test

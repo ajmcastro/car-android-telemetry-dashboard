@@ -103,4 +103,6 @@
     <string name="alert_now">Aqui e agora</string>
     <string name="alert_in">Dentro de cerca de %1$d min</string>
     <string name="alert_channel">Avisos de meteorologia e do carro</string>
+    <string name="ahead_water">Em frente fica o mar</string>
+    <string name="alert_ahead_action">Prepare-se para abrandar</string>
 </resources>

@@ -112,8 +112,10 @@ class WeatherRepository(
             if (wishes.isEmpty()) return false
             val now = clock()
             // A clock that was set back must not stop the weather.
-            if (lastTry?.let { now - it in 0 until pause(failures) } == true) return false
             val last = fetched
+            // The first position may be an old one, far from here. Then there is nothing to show, and no reason to wait.
+            val lost = failures == 0 && here?.let { last?.near(it, null, USABLE_KM) == null } == true
+            if (lastTry?.let { now - it in 0 until if (lost) SOON else pause(failures) } == true) return false
             return (last == null || failures > 0 || now - last.at !in 0 until MAX_AGE ||
                 wishes.any { wish -> last.near(wish.position, wish.place, MOVED_KM) == null }).also { if (it) lastTry = now }
         }
@@ -165,6 +167,7 @@ class WeatherRepository(
     private companion object {
         val AHEAD = listOf(10, 20, 30)
         const val TICK = 15_000L
+        const val SOON = 10_000L
         const val MAX_AGE = 15 * 60_000L
         const val KEPT = 12 * 3_600_000L
         const val MOVED_KM = 10.0

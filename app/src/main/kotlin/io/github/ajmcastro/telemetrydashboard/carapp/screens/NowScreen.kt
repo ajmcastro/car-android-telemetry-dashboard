@@ -21,15 +21,18 @@ class NowScreen(carContext: CarContext, live: Live) : LiveScreen(carContext, liv
         val now = live.clock()
         val weather = live.weather.value
         val insights = live.insights.value
-        val last = weather.ahead.lastOrNull()
+        val last = weather.ahead.lastOrNull { !it.forecast.water }
         val ahead = last?.let { slotLine(carContext, it.forecast.at(now + it.minutes * 60_000L), weather.demo) }
         return listOf(
-            Line(carContext.getString(R.string.now_weather_title), weatherLines(carContext, weather, now), weather.here?.at(now)?.sky.icon),
+            Line(carContext.getString(R.string.now_weather_title), weatherLines(carContext, weather, now), weather.here?.at(now).icon),
             Line(
                 carContext.getString(R.string.now_ahead_title),
                 listOf(
-                    if (last == null || ahead == null) carContext.getString(R.string.ahead_none) else
-                        carContext.getString(R.string.ahead_summary, last.minutes, ahead),
+                    when {
+                        last != null && ahead != null -> carContext.getString(R.string.ahead_summary, last.minutes, ahead)
+                        last == null && weather.ahead.isNotEmpty() -> carContext.getString(R.string.ahead_water)
+                        else -> carContext.getString(R.string.ahead_none)
+                    },
                 ),
                 R.drawable.ic_road,
             ),

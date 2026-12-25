@@ -65,10 +65,10 @@ private val Sky.label
         Sky.THUNDERSTORM -> R.string.sky_thunderstorm
     }
 
-val Sky?.icon
-    get() = when (this) {
+val Slot?.icon
+    get() = when (this?.sky) {
         null -> R.drawable.ic_quiet
-        Sky.CLEAR -> R.drawable.ic_sun
+        Sky.CLEAR -> if (day == false) R.drawable.ic_moon else R.drawable.ic_sun
         Sky.PARTLY_CLOUDY, Sky.CLOUDY -> R.drawable.ic_cloud
         Sky.FOG -> R.drawable.ic_fog
         Sky.DRIZZLE, Sky.RAIN, Sky.HEAVY_RAIN -> R.drawable.ic_rain

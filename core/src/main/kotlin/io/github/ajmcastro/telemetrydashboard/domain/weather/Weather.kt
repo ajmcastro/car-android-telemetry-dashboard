@@ -46,6 +46,8 @@ data class Slot(
     val windFrom: Double?,
     /** Metres. */
     val visibility: Double?,
+    /** The sun is up. Null if unknown. */
+    val day: Boolean? = null,
 )
 
 @Serializable
@@ -55,6 +57,8 @@ data class Forecast(
     val quarters: List<Slot>,
     /** The next hours, one by one. */
     val hours: List<Slot>,
+    /** Probably at sea, where no road leads. */
+    val water: Boolean = false,
 ) {
     /** The finest that covers this moment. */
     fun at(time: Long): Slot? = (quarters + hours).firstOrNull { time >= it.start && time < it.end }
