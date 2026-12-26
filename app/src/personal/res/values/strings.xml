@@ -100,5 +100,4 @@
     <string name="gauge_use_later">After 20 km</string>
     <string name="gauge_km" translatable="false">km</string>
     <string name="gauge_celsius" translatable="false">°C</string>
-    <string name="gauge_use" translatable="false">L/100 km</string>
 </resources>

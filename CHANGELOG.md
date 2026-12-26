@@ -2,7 +2,13 @@
 
 Dates are the days of the commits. Every version so far was for internal testing.
 
-## 0.10.0 (version code 11) – not released yet
+## 0.11.0 (version code 12) – not released yet
+
+### Changed
+- **Gauges** has a new look: one large drawn panel in the colours of the dashboard, with fuel as the main dial above range, outside temperature and gear.
+  Beside it stand alerts, distance and time of this drive, and average use. Low fuel turns the panel amber.
+
+## 0.10.0 (11) – 25 December 2026
 
 ### Added
 - **Gauges** for driving, in `personal`: tap **Vehicle** for fuel, range, outside temperature, gear, the distance of this drive and its average fuel

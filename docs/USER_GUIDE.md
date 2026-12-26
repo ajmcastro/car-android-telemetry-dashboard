@@ -35,7 +35,7 @@ ignition is switched off.
 | **Weather** | Temperature, sky and gusts here | The next hours |
 | **Ahead** | The weather straight on | 10, 20 and 30 minutes ahead, and your saved places |
 | **Alerts** | The most important alert and what to do | All alerts, and which couldn't be checked |
-| **Vehicle** | Outside temperature, fuel, range | **Gauges** (`personal` only): the same large, with gear, distance and average use of this drive |
+| **Vehicle** | Outside temperature, fuel, range | **Gauges** (`personal` only): one large panel with fuel, range, outside temperature and gear, beside alerts and this drive |
 
 "Ahead" doesn't know your route. It follows the direction and pace of the last minutes, so it's most useful on a long road.
 

@@ -1,6 +1,5 @@
 package io.github.ajmcastro.telemetrydashboard.carapp.screens
 
-import android.graphics.Bitmap
 import androidx.annotation.DrawableRes
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
@@ -75,10 +74,8 @@ abstract class LiveScreen<T>(carContext: CarContext, protected val live: Live) :
      * The picture itself is sent, not its resource number: numbers change with an update, and the host of a real car then
      * showed the pictures that had these numbers before.
      */
-    protected fun icon(picture: Bitmap, color: CarColor = CarColor.DEFAULT): CarIcon =
-        CarIcon.Builder(IconCompat.createWithBitmap(picture)).setTint(color).build()
-
-    protected fun icon(id: Int): CarIcon = icon(checkNotNull(carContext.getDrawable(id)).toBitmap(ICON, ICON))
+    protected fun icon(id: Int, color: CarColor = CarColor.DEFAULT): CarIcon =
+        CarIcon.Builder(IconCompat.createWithBitmap(checkNotNull(carContext.getDrawable(id)).toBitmap(ICON, ICON))).setTint(color).build()
 
     private companion object {
         const val CLOCK = 15_000L

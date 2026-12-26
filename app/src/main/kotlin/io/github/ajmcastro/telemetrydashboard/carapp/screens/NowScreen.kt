@@ -10,6 +10,7 @@ import androidx.car.app.model.ParkedOnlyOnClickListener
 import androidx.car.app.model.Template
 import io.github.ajmcastro.telemetrydashboard.Extras
 import io.github.ajmcastro.telemetrydashboard.R
+import io.github.ajmcastro.telemetrydashboard.carapp.CarAppHost
 import io.github.ajmcastro.telemetrydashboard.carapp.alertLines
 import io.github.ajmcastro.telemetrydashboard.carapp.icon
 import io.github.ajmcastro.telemetrydashboard.carapp.slotLine
@@ -47,7 +48,7 @@ class NowScreen(carContext: CarContext, live: Live) : ListScreen(carContext, liv
         0 -> { -> screenManager.push(HoursScreen(carContext, live)) }
         1 -> { -> screenManager.push(AheadScreen(carContext, live)) }
         2 -> { -> screenManager.push(AlertsScreen(carContext, live)) }
-        3 -> Extras.gauges?.let { gauges -> { -> screenManager.push(gauges(carContext, live)) } }
+        3 -> Extras.gauges?.takeIf { (CarAppHost.apiLevel ?: 0) >= 4 }?.let { gauges -> { -> screenManager.push(gauges(carContext, live)) } }
         else -> null
     }
 

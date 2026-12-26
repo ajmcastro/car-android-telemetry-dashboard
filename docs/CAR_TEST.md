@@ -4,7 +4,7 @@ What only a real car can answer. Emulator results don't count here.
 
 **Status: run on 24 December 2026 with 0.1.1 and 0.1.2. Everything passed except the adapter, which the car refuses.**
 The [drive with 0.2.0](#live-data-020) passed the same day, and the [drive with 0.4.0](#driving-screens-040) in the night after it.
-**Next:** the icons of 0.9.2, at the end of [Dashboard and trips](#dashboard-and-trips-091), and the [gauges](#gauges-0100). 0.10.0 has both.
+**Next:** the icons of 0.9.2, at the end of [Dashboard and trips](#dashboard-and-trips-091), and the [gauges](#gauges-0110). 0.11.0 has both.
 The result columns below are empty for the next car.
 
 > [!WARNING]
@@ -138,13 +138,15 @@ Before you publish a photo of the weather, remember that it hints at where you a
 
 **To check with 0.9.2, parked:** in **Canopy**, open **Alerts**. Every line with "No alert" has a dash. After dark, a clear sky has a moon.
 
-## Gauges (0.10.0)
+## Gauges (0.11.0)
+
+0.10.0 worked in the car (owner, 26 December 2026) but looked dated. These steps are for its new look.
 
 | # | Do | Expected | Result |
 |---|---|---|---|
-| 41 | Parked, open **Canopy** and tap **Vehicle**. Photograph it | Six tiles: fuel, range, outside, gear, this drive, average. Fuel and range agree with the car | |
+| 41 | Parked, open **Canopy** and tap **Vehicle**. Photograph it | A dark blue panel with a fuel dial, range, outside temperature and gear, and three rows beside it. Fuel and range agree with the car | |
 | 42 | Drive with **Gauges** open | It stays open. Numbers can be up to about ten seconds late, the gear too. Judge whether the gear is still useful | |
-| 43 | Drive more than 20 km | **Average** shows a number with ≈. Compare it with the car's own | |
+| 43 | Drive more than 20 km | **Average use** shows a number with ≈. Compare it with the car's own | |
 | 44 | Tap back while driving | The first screen is there within two seconds | |
 | 45 | Look at it by day and in the dark | Readable at a glance, not dazzling | |
 

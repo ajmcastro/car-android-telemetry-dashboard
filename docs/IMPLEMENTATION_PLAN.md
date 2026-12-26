@@ -350,7 +350,7 @@ hierarchy, wording and icons. While parked, the design is ours.
 | Next hours | `GridTemplate` or `ListTemplate` | Time, icon, temperature, rain |
 | Ahead | `ListTemplate` | Points ahead with expected conditions |
 | Alerts | `ListTemplate` → `MessageTemplate` | Active insights; one tap for the reason |
-| Gauges, `personal` only | `GridTemplate` | Fuel, range, outside temperature, gear, distance and average use of this drive |
+| Gauges, `personal` only | `PaneTemplate` | One drawn panel with fuel, range, outside temperature and gear; alerts, this drive and average use beside it |
 
 Limits that shape it:
 
@@ -658,7 +658,8 @@ secret or personal data is in the repository.
 - **Gauges, added in 0.10.0** (owner, 25 December 2026): opened from "Vehicle", drawn by the app and sent as pictures, because the ready-made progress bar needs
   Car API 9 and this car has 8. Only values that this car gives; coolant temperature isn't one of them ([5.1](#51-where-each-signal-comes-from)).
   Measured with a value that changes every second: the host with API 33 shows a new one every 3 seconds, the newer host with API 35 every 10. "Back"
-  answers within a second in both. With Gauges open, a low fuel alert came 61 seconds after the level fell, 60 of which the rule waits on purpose.
+  answers within a second in both. 0.10.0 showed six white tiles, which the owner found ugly in the car. 0.11.0 draws one panel of 480 × 480, the
+  largest picture a template shows beside rows. With Gauges open, a low fuel alert came 61 seconds after the level fell, 60 of which the rule waits on purpose.
 
 **Verification**
 - Screen tests with `app-testing`, including template refresh and depth limits.
