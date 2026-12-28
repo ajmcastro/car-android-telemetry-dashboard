@@ -37,10 +37,11 @@
     <string name="fuel_range">Range</string>
     <string name="fuel_consumption">Average use</string>
     <string name="fuel_consumption_hint">Estimated from the fuel level over %1$d km of recorded trips</string>
-    <string name="fuel_consumption_none">Known after about 50 km of recorded trips</string>
+    <string name="fuel_consumption_none">Known after 100 km of recorded trips and 6 L of fuel. So far: %1$d km</string>
     <string name="fuel_of">%1$s of %2$s</string>
     <string name="fuel_low_mark">The mark shows where the low fuel alert begins.</string>
     <string name="fuel_by_trip">By trip</string>
+    <string name="fuel_by_trip_none">For trips over 100 km. The fuel level is too coarse for shorter ones.</string>
     <string name="outside">Outside</string>
     <string name="outside_ice">The shaded part is where ice is possible.</string>
     <string name="value_missing">No value</string>
@@ -97,7 +98,57 @@
     <string name="gear_drive">Drive</string>
     <string name="gauge_litres">litres</string>
     <string name="gauge_of_litres">of %1$d L</string>
-    <string name="gauge_use_later">After 20 km</string>
+    <string name="gauge_use_later">After 100 km</string>
     <string name="gauge_km" translatable="false">km</string>
     <string name="gauge_celsius" translatable="false">°C</string>
+    <string name="deck_car">Now</string>
+    <string name="deck_here">Here</string>
+    <string name="deck_weather">Weather · Open-Meteo.com</string>
+    <string name="deck_road">Here and on the way</string>
+    <string name="deck_later">Here, in the next 12 hours</string>
+    <string name="deck_drive">This drive, and straight on</string>
+    <string name="card_ahead_none">after some driving</string>
+    <string name="deck_soon">Now and in the next hours</string>
+    <string name="deck_hours">Later here</string>
+    <string name="deck_ahead">Straight on, and your places</string>
+    <string name="card_in">in %1$d min</string>
+    <string name="card_now">Now</string>
+    <string name="card_before_low">low in %1$d km</string>
+    <string name="card_heading">Heading</string>
+    <string name="card_time">Time</string>
+    <string name="card_moving">%1$d min moving</string>
+    <string name="card_average_speed">Average speed</string>
+    <string name="card_without_stops">without stops</string>
+    <string name="card_use_later">of %1$d km needed</string>
+    <string name="card_use_about">≈ over %1$d km</string>
+    <string name="card_since_start">since the start</string>
+    <string name="card_most">at most</string>
+    <string name="card_least">at least</string>
+    <string name="card_visibility">Visibility</string>
+    <string name="card_humidity">Humidity</string>
+    <string name="card_temperature">Temperature</string>
+    <string name="card_temperature_later">Next 12 h</string>
+    <string name="card_rain_soon">Rain, 2 h</string>
+    <string name="card_rain_later">Rain, 12 h</string>
+    <string name="card_dry">no rain</string>
+    <string name="card_gusts">Gusts</string>
+    <string name="card_gusts_later">Gusts, 12 h</string>
+    <string name="card_gusts_from">Gusts from %1$s</string>
+    <string name="card_gusts_front">Gusts from ahead</string>
+    <string name="card_gusts_behind">Gusts from behind</string>
+    <string name="card_gusts_left">Gusts from left</string>
+    <string name="card_gusts_right">Gusts from right</string>
+    <string name="card_place_none">Not saved yet. Park and open Set up</string>
+    <string name="card_unknown">Not known now</string>
+    <string name="alert_rain_short">Rain</string>
+    <string-array name="cardinals">
+        <item>N</item>
+        <item>NE</item>
+        <item>E</item>
+        <item>SE</item>
+        <item>S</item>
+        <item>SW</item>
+        <item>W</item>
+        <item>NW</item>
+    </string-array>
 </resources>

@@ -58,7 +58,7 @@ class GaugesScreen(
         val fuel = car.current(Signal.FUEL)?.roundToInt()
         val tank = car.current(Signal.FUEL_CAPACITY)
         val range = car.current(Signal.RANGE)?.roundToInt()
-        val outside = car.current(Signal.OUTSIDE_TEMPERATURE)?.roundToInt()
+        val outside = car.outside
         val dial = Panel.Dial(
             text(R.string.fuel_level), fuel?.toString() ?: NOTHING,
             when {

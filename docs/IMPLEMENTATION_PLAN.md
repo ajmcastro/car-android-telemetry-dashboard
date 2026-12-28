@@ -5,7 +5,7 @@ weather and short driver alerts while driving, and a full telemetry dashboard wh
 built-in, installed through Google Play internal testing.
 
 **Status: M1 to M7 done. M5 to M8 passed their [car test](CAR_TEST.md#dashboard-and-trips-091) with 0.9.1, except for wrong icons.
-1.0 (M8) waits for a look at the icons of 0.9.2 in the car.** Milestones start only when the owner says so, and each ends with something that can be run and reviewed. On
+1.0 (M8) waits for the [car test of 0.12.1](CAR_TEST.md#two-full-rows-0121).** Milestones start only when the owner says so, and each ends with something that can be run and reviewed. On
 25 December 2026 the owner started M5 to M8 together, without a pause for the mock-up of M6.
 
 **Changed after the car test of 24 December 2026:** the Mazda refuses the OBD adapter, so version 1 uses the car's own data.
@@ -351,6 +351,7 @@ hierarchy, wording and icons. While parked, the design is ours.
 | Ahead | `ListTemplate` | Points ahead with expected conditions |
 | Alerts | `ListTemplate` → `MessageTemplate` | Active insights; one tap for the reason |
 | Gauges, `personal` only | `PaneTemplate` | One drawn panel with fuel, range, outside temperature and gear; alerts, this drive and average use beside it |
+| All four pages in `personal`, from Car API 8 | `SectionedItemTemplate` | Two rows of drawn cards instead: scales, charts, compass, wind |
 
 Limits that shape it:
 
@@ -358,7 +359,8 @@ Limits that shape it:
 - Row titles stay fixed and changing values go in the secondary text. Otherwise an update counts as a new template,
   and the host closes the app at the limit.
 - Updates only on meaningful change. No animation, scrolling text or decorative images.
-- Content limits are read from the host at run time (`ConstraintManager`).
+- While the car moves, the host shows a limited number of items per page, whatever their kind: six on the emulator and in the Mazda, all of them when parked. The first six cards of
+  a page therefore say all that matters. The limit is there for safety, so the app doesn't work around it.
 - Notifications only for imminent alerts at the current position or ahead.
 - "Dashboard" uses a parked-only action, and exists only in `personal`.
 - **No speed.** It changes every second, and the host then delays other updates, alerts included (found on 25 December 2026).
@@ -660,6 +662,9 @@ secret or personal data is in the repository.
   Measured with a value that changes every second: the host with API 33 shows a new one every 3 seconds, the newer host with API 35 every 10. "Back"
   answers within a second in both. 0.10.0 showed six white tiles, which the owner found ugly in the car. 0.11.0 draws one panel of 480 × 480, the
   largest picture a template shows beside rows. With Gauges open, a low fuel alert came 61 seconds after the level fell, 60 of which the rule waits on purpose.
+- **Instruments, added in 0.12.0** (owner, 27 December 2026): the owner liked the panel and missed the same on the other pages, whose right and lower parts were
+  empty. Largest cards of `GridSection`: eight in a row on the emulator at the car's 1920 × 940 px, but **seven in the Mazda**, whose cards are larger; a second row in the same section is dropped if it isn't full, so
+  each row is a section. Since 0.12.1 each row has at most seven cards.
 
 **Verification**
 - Screen tests with `app-testing`, including template refresh and depth limits.

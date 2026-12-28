@@ -62,19 +62,19 @@ class GaugesScreenTest {
     fun `shows the car and the drive`() {
         say(*driving)
         trip.value = Trip(1, now - 65 * 60_000, now, distance = 41.7, fuelFrom = 20.0, fuelNow = 17.36)
-        assertEquals(listOf("17", "180", "-3", "4"), numbers)
+        assertEquals(listOf("17", "180", "-4", "4"), numbers)
         assertEquals("of 56 L", panel.fuel.note)
         assertEquals(17 / 56f, panel.fuel.part!!, 0.001f)
         assertEquals(listOf("Range" to "km", "Outside" to "°C", "Gear" to "Drive"), panel.others.map { it.name to it.unit })
         assertEquals(
-            mapOf("Alerts" to listOf("No alerts"), "This drive" to listOf("42 km · 1 h 05 min"), "Average use" to listOf("≈ 6.3 L/100 km")), rows,
+            mapOf("Alerts" to listOf("No alerts"), "This drive" to listOf("42 km · 1 h 05 min"), "Average use" to listOf("After 100 km")), rows,
         )
     }
 
     @Test
     fun `titles stay, whatever is missing or old`() {
         val empty = rows
-        assertEquals(listOf(listOf("No alerts"), listOf("0 km"), listOf("After 20 km")), empty.values.toList())
+        assertEquals(listOf(listOf("No alerts"), listOf("0 km"), listOf("After 100 km")), empty.values.toList())
         say(*driving, quality = Quality.STALE)
         assertEquals(listOf("–", "–", "–", "–"), numbers)
         assertEquals("No value", panel.fuel.note)
@@ -88,7 +88,7 @@ class GaugesScreenTest {
     fun `a drive that ended isn't this drive`() {
         trip.value = Trip(1, now - 9_000_000, now - 11 * 60_000, distance = 41.7, fuelFrom = 20.0, fuelNow = 17.0)
         assertEquals(listOf("0 km"), rows["This drive"])
-        assertEquals(listOf("After 20 km"), rows["Average use"])
+        assertEquals(listOf("After 100 km"), rows["Average use"])
     }
 
     @Test

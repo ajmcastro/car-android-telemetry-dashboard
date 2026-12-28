@@ -4,7 +4,7 @@ What only a real car can answer. Emulator results don't count here.
 
 **Status: run on 24 December 2026 with 0.1.1 and 0.1.2. Everything passed except the adapter, which the car refuses.**
 The [drive with 0.2.0](#live-data-020) passed the same day, and the [drive with 0.4.0](#driving-screens-040) in the night after it.
-**Next:** the icons of 0.9.2, at the end of [Dashboard and trips](#dashboard-and-trips-091), and the [gauges](#gauges-0110). 0.11.0 has both.
+**Next:** the [two full rows](#two-full-rows-0121) of 0.12.1.
 The result columns below are empty for the next car.
 
 > [!WARNING]
@@ -144,11 +144,39 @@ Before you publish a photo of the weather, remember that it hints at where you a
 
 | # | Do | Expected | Result |
 |---|---|---|---|
-| 41 | Parked, open **Canopy** and tap **Vehicle**. Photograph it | A dark blue panel with a fuel dial, range, outside temperature and gear, and three rows beside it. Fuel and range agree with the car | |
-| 42 | Drive with **Gauges** open | It stays open. Numbers can be up to about ten seconds late, the gear too. Judge whether the gear is still useful | |
-| 43 | Drive more than 20 km | **Average use** shows a number with ≈. Compare it with the car's own | |
-| 44 | Tap back while driving | The first screen is there within two seconds | |
-| 45 | Look at it by day and in the dark | Readable at a glance, not dazzling | |
+| 41 | Parked, open **Canopy** and tap **Vehicle**. Photograph it | A dark blue panel with a fuel dial, range, outside temperature and gear, and three rows beside it. Fuel and range agree with the car | Passed. Range 644 km, the car says 640. Outside 7 °C, the car the same; later 6 and 14 where the car says 5 and 13: it rounds down, Canopy rounded to the nearest. The screen beside and below stays empty |
+| 42 | Drive with **Gauges** open | It stays open. Numbers can be up to about ten seconds late, the gear too. Judge whether the gear is still useful | Passed. The gear is useful and stays, says the owner |
+| 43 | Drive more than 20 km | **Average use** shows a number with ≈. Compare it with the car's own | **Failed.** 22 km: 10.4 L/100 km, the car says 7.4. See below |
+| 44 | Tap back while driving | The first screen is there within two seconds | Passed |
+| 45 | Look at it by day and in the dark | Readable at a glance, not dazzling | Passed: readable by day and in the dark |
+
+**Result, 27 December 2026, with 0.11.0:** four drives of 11 to 22 km. "Much better and modern", says the owner, and the information is precise, except:
+
+- **Average use.** The car's fuel level moves in steps of about 0.3 L. After refuelling it stood at "full" for about 35 km, then fell faster than the car
+  used fuel. A single drive therefore says little. 0.12.0 adds up all trips and waits for 100 km and 6 L.
+- **Fog.** "Ahead" said fog, and "Alerts", three minutes later, no alert. The forecast's sky and its visibility come from different models. In a sample of large cities
+  about half of the hours with fog in the sky had more than 1.5 km of visibility. 0.12.0 calls that mist.
+- The icons are right after an update. The moon wasn't photographed.
+- No weather alert came, so its sound hasn't been heard in the car yet.
+
+## Instruments (0.12.0)
+
+| # | Do | Expected | Result |
+|---|---|---|---|
+| 46 | Parked, open **Vehicle**, **Weather**, **Ahead** and **Alerts**. Photograph each | Two rows of drawn cards that fill the screen. Count the cards in a row | Passed, but the car has room for **seven** cards in a row. The eighth stands alone in the next row, and the page has to be scrolled. Fixed in 0.12.1 |
+| 47 | Drive, and let the passenger open the same four pages. Photograph each | At least the first six cards. Note how many there are: the car decides | Passed: six cards on every page, as on the emulator |
+| 48 | Leave **Gauges** open for a few minutes | It stays open, and the numbers follow within about ten seconds | Passed |
+| 49 | Compare fuel, range and outside temperature with the car | The same. The temperature isn't one degree higher any more | Passed. Outside 18 °C and 17 °C, the car the same |
+| 50 | After 100 km of recorded trips and 6 L, compare **Average use** with the car's own over the same way | Within about 1 L/100 km | Seems right, says the owner: ≈ 5.8 L/100 km over 112 km. Not compared over a long trip yet |
+
+**Result, 28 December 2026, with 0.12.0:** everything works as expected.
+
+## Two full rows (0.12.1)
+
+| # | Do | Expected | Result |
+|---|---|---|---|
+| 51 | Parked, open **Vehicle**, **Weather**, **Ahead** and **Alerts** | Two rows of up to seven cards, all visible without scrolling | |
+| 52 | After a longer trip, compare **Average use** with the car's own over the same way | Within about 1 L/100 km. It may read low until the next refuelling, because the level stands at "full" for a while | |
 
 ## Report
 

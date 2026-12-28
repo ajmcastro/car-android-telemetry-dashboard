@@ -41,6 +41,7 @@
     <string name="sky_partly_cloudy">Parcialmente nublado</string>
     <string name="sky_cloudy">Nublado</string>
     <string name="sky_fog">Nevoeiro</string>
+    <string name="sky_mist">Neblina</string>
     <string name="sky_drizzle">Chuvisco</string>
     <string name="sky_rain">Chuva</string>
     <string name="sky_heavy_rain">Chuva forte</string>

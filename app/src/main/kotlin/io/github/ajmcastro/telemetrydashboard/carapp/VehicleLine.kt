@@ -15,7 +15,7 @@ import kotlin.math.roundToInt
 fun vehicleLine(context: Context, now: TelemetrySnapshot, speed: Boolean = false): String {
     val values = listOfNotNull(
         now.current(Signal.SPEED)?.takeIf { speed }?.let { context.getString(R.string.vehicle_speed, it.roundToInt()) },
-        now.current(Signal.OUTSIDE_TEMPERATURE)?.let { context.getString(R.string.vehicle_outside, it.roundToInt()) },
+        now.outside?.let { context.getString(R.string.vehicle_outside, it) },
         now.current(Signal.FUEL)?.let { context.getString(R.string.vehicle_fuel, it.roundToInt()) },
         now.current(Signal.RANGE)?.let { context.getString(R.string.vehicle_range, it.roundToInt()) },
     )

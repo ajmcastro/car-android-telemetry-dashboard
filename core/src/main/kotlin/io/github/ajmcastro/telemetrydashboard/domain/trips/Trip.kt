@@ -20,19 +20,49 @@ data class Trip(
     val fuelFrom: Double? = null,
     val fuelNow: Double? = null,
 ) {
-    /** Litres. The level is coarse, so a short trip has none worth showing. */
-    val fuelUsed: Double?
-        get() = if (fuelFrom == null || fuelNow == null) null else (burnt + fuelFrom - fuelNow).takeIf { it >= MIN_FUEL }
+    /** Litres by which the level fell, 0 included: after refuelling it can stay at "full" for a whole trip. */
+    val fuelDrop: Double? get() = if (fuelFrom == null || fuelNow == null) null else (burnt + fuelFrom - fuelNow).coerceAtLeast(0.0)
 
-    /** L/100 km. */
-    val consumption: Double? get() = fuelUsed?.takeIf { distance >= MIN_DISTANCE }?.let { it / distance * 100 }
+    /** Litres. The level is coarse, so a short trip has none worth showing. */
+    val fuelUsed: Double? get() = fuelDrop?.takeIf { it >= MIN_FUEL }
+
+    /** L/100 km. Only a long trip has one, see [FuelUse]. */
+    val consumption: Double? get() = FuelUse.of(listOf(this)).per100
 
     /** km/h, without the stops. */
     val averageSpeed: Double? get() = if (movingMillis < 60_000) null else distance / movingMillis * 3_600_000
 
     private companion object {
         const val MIN_FUEL = 1.0
-        const val MIN_DISTANCE = 20.0
+    }
+}
+
+/**
+ * What the car uses, worked out from the level in the tank over several trips.
+ *
+ * The level of a real car moves in steps of about 0.3 L, stands still at "full" long after refuelling, and then falls faster than
+ * the fuel is used. One drive of 22 km read 3 L/100 km too much. Only a long way evens that out, and only if the trips count
+ * on which the level didn't move.
+ */
+data class FuelUse(val distance: Double, val litres: Double) {
+    /** L/100 km, or null if it would be a guess. */
+    val per100: Double? get() = if (distance < MIN_DISTANCE || litres < MIN_FUEL) null else litres / distance * 100
+
+    companion object {
+        const val MIN_DISTANCE = 100.0 // km
+        const val MIN_FUEL = 6.0 // litres
+        private const val ENOUGH = 60.0 // litres. About a tank, so that it follows the season and the driver.
+
+        /** @param trips newest first. */
+        fun of(trips: List<Trip>): FuelUse {
+            var sum = FuelUse(0.0, 0.0)
+            for (trip in trips) {
+                val drop = trip.fuelDrop ?: continue
+                if (sum.litres >= ENOUGH) break
+                sum = FuelUse(sum.distance + trip.distance, sum.litres + drop)
+            }
+            return sum
+        }
     }
 }
 

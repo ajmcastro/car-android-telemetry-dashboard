@@ -2,7 +2,26 @@
 
 Dates are the days of the commits. Every version so far was for internal testing.
 
-## 0.11.0 (version code 12) – not released yet
+## 0.12.1 (version code 14) – not released yet
+
+### Changed
+- The instrument pages have two rows of seven cards. The Mazda has no room for an eighth, which had stood alone in a row of its own, so that pages had to be scrolled.
+  What was left out stands on another card or page.
+
+## 0.12.0 (13) – 28 December 2026
+
+### Added
+- **Weather, Ahead, Alerts and Gauges** are walls of drawn instruments in `personal`, on cars with Car API 8: charts of rain, wind and temperature, a compass,
+  the wind as the car meets it, scales that show how far each alert is away, and the drive so far. Parked, a page shows up to 16. While driving, Google's host
+  allows fewer (six on the emulator), so the most important come first. Other cars keep the pages of 0.11.0.
+
+### Changed
+- **Average use** now counts all recorded trips, also those on which the level didn't move, and appears after 100 km and 6 L. In the car a single drive of 22 km
+  had read 10.4 L/100 km where the car said 7.4.
+- "Mist" instead of "Fog" where the forecast says fog but one can see further than a kilometre. Then there is no fog alert either.
+- The outside temperature is rounded down, as the car's own display does.
+
+## 0.11.0 (12) – 26 December 2026
 
 ### Changed
 - **Gauges** has a new look: one large drawn panel in the colours of the dashboard, with fuel as the main dial above range, outside temperature and gear.

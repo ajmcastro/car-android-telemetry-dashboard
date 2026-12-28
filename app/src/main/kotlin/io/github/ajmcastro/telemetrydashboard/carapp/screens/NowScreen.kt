@@ -18,6 +18,9 @@ import io.github.ajmcastro.telemetrydashboard.carapp.vehicleLine
 import io.github.ajmcastro.telemetrydashboard.carapp.weatherLines
 import io.github.ajmcastro.telemetrydashboard.ui.setup.SetupActivity
 
+/** Where the lines of the first screen lead, in their order. */
+enum class Page { WEATHER, AHEAD, ALERTS, VEHICLE }
+
 /** First screen while driving: everything in four lines. They lead to more. */
 class NowScreen(carContext: CarContext, live: Live) : ListScreen(carContext, live) {
     override fun lines(): List<Line> {
@@ -44,12 +47,15 @@ class NowScreen(carContext: CarContext, live: Live) : ListScreen(carContext, liv
         )
     }
 
-    override fun onClick(index: Int): (() -> Unit)? = when (index) {
-        0 -> { -> screenManager.push(HoursScreen(carContext, live)) }
-        1 -> { -> screenManager.push(AheadScreen(carContext, live)) }
-        2 -> { -> screenManager.push(AlertsScreen(carContext, live)) }
-        3 -> Extras.gauges?.takeIf { (CarAppHost.apiLevel ?: 0) >= 4 }?.let { gauges -> { -> screenManager.push(gauges(carContext, live)) } }
-        else -> null
+    override fun onClick(index: Int): (() -> Unit)? {
+        val page = Page.entries[index]
+        val screen = Extras.screen(page, CarAppHost.apiLevel ?: 0) ?: when (page) {
+            Page.WEATHER -> ::HoursScreen
+            Page.AHEAD -> ::AheadScreen
+            Page.ALERTS -> ::AlertsScreen
+            Page.VEHICLE -> return null
+        }
+        return { screenManager.push(screen(carContext, live)) }
     }
 
     // The replacement, setHeader, needs Car API 7. These work in every car.

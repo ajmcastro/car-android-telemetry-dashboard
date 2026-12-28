@@ -25,8 +25,8 @@ android {
         applicationId = "io.github.ajmcastro.telemetrydashboard"
         minSdk = 29 // Lowest version that androidx.car.app:app-automotive supports.
         targetSdk = 35
-        versionCode = 12
-        versionName = "0.11.0"
+        versionCode = 14
+        versionName = "0.12.1"
     }
 
     flavorDimensions += "distribution"

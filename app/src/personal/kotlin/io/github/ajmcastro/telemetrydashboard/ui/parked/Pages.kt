@@ -41,6 +41,7 @@ import io.github.ajmcastro.telemetrydashboard.domain.insights.Thresholds
 import io.github.ajmcastro.telemetrydashboard.domain.model.Connection
 import io.github.ajmcastro.telemetrydashboard.domain.model.Quality
 import io.github.ajmcastro.telemetrydashboard.domain.model.Signal
+import io.github.ajmcastro.telemetrydashboard.domain.trips.FuelUse
 import io.github.ajmcastro.telemetrydashboard.domain.trips.Trip
 import io.github.ajmcastro.telemetrydashboard.domain.weather.Place
 import io.github.ajmcastro.telemetrydashboard.domain.weather.Position
@@ -155,7 +156,7 @@ private fun FuelBar(state: DashboardState) {
 private fun OutsideBar(state: DashboardState) {
     val value = state.car.current(Signal.OUTSIDE_TEMPERATURE)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Figure(stringResource(R.string.outside), value?.let { stringResource(R.string.unit_temperature, it.roundToInt()) }, hint = state.car.age(Signal.OUTSIDE_TEMPERATURE))
+        Figure(stringResource(R.string.outside), state.car.outside?.let { stringResource(R.string.unit_temperature, it) }, hint = state.car.age(Signal.OUTSIDE_TEMPERATURE))
         RangeBar(value, -15.0..45.0, -15.0..Thresholds.ICE, filled = false)
         Note(stringResource(R.string.outside_ice))
     }
@@ -243,22 +244,19 @@ fun FuelPage(state: DashboardState) = Scrolling { wide ->
         RangeBar(car.current(Signal.FUEL_PERCENT), 0.0..100.0, 0.0..Thresholds.FUEL, filled = true)
         Note(stringResource(R.string.fuel_low_mark))
     }
-    // Only trips with a known use count, and only together: the level of a single trip is too coarse.
-    val known = state.trips.filter { it.fuelUsed != null }
-    val kilometres = known.sumOf { it.distance }
-    val average = if (kilometres < 50) null else known.sumOf { it.fuelUsed!! } / kilometres * 100
+    val use = FuelUse.of(state.trips)
     Pair(
         wide,
         { modifier ->
             Panel(modifier) {
-                Figure(stringResource(R.string.fuel_consumption), average?.let { stringResource(R.string.unit_consumption, it) })
-                Note(if (average == null) stringResource(R.string.fuel_consumption_none) else stringResource(R.string.fuel_consumption_hint, kilometres.roundToInt()))
+                Figure(stringResource(R.string.fuel_consumption), use.per100?.let { stringResource(R.string.unit_consumption, it) })
+                Note(stringResource(if (use.per100 == null) R.string.fuel_consumption_none else R.string.fuel_consumption_hint, use.distance.roundToInt()))
             }
         },
         { modifier ->
             Panel(modifier, stringResource(R.string.fuel_by_trip)) {
                 val recent = state.trips.filter { it.consumption != null }.take(5)
-                if (recent.isEmpty()) Note(stringResource(R.string.value_missing))
+                if (recent.isEmpty()) Note(stringResource(R.string.fuel_by_trip_none))
                 val most = recent.maxOfOrNull { it.consumption!! } ?: 1.0
                 for (trip in recent) UseBar(trip, most)
             }

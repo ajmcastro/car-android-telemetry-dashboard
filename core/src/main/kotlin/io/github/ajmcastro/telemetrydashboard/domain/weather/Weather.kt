@@ -1,5 +1,6 @@
 package io.github.ajmcastro.telemetrydashboard.domain.weather
 
+import io.github.ajmcastro.telemetrydashboard.domain.insights.Thresholds
 import kotlinx.serialization.Serializable
 
 /** The sky in words. Order has no meaning. */
@@ -48,7 +49,10 @@ data class Slot(
     val visibility: Double?,
     /** The sun is up. Null if unknown. */
     val day: Boolean? = null,
-)
+) {
+    /** The sky says fog, yet one can see further than a kilometre: that is mist. The two values come from different models and often disagree. */
+    val mist: Boolean get() = sky == Sky.FOG && visibility != null && visibility >= Thresholds.FOG
+}
 
 @Serializable
 data class Forecast(

@@ -25,9 +25,11 @@ class HistoryTest {
         val trip = database.begin(Trip(start = 1, end = 1))
         val recording = launch { history.record() }
         assertEquals(trip, history.newest.first { it != null })
+        assertEquals("ready before a screen asks", trip, history.track.first { it.trip != null }.trip)
         recording.cancelAndJoin()
         history.delete(trip)
         assertEquals(null, history.newest.value)
+        assertEquals(Track(), history.track.value)
         database.close()
     }
 

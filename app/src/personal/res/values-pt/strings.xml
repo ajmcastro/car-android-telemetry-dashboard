@@ -37,10 +37,11 @@
     <string name="fuel_range">Autonomia</string>
     <string name="fuel_consumption">Consumo médio</string>
     <string name="fuel_consumption_hint">Estimado pelo nível de combustível em %1$d km de viagens gravadas</string>
-    <string name="fuel_consumption_none">Conhecido após cerca de 50 km de viagens gravadas</string>
+    <string name="fuel_consumption_none">Conhecido após 100 km de viagens gravadas e 6 L de combustível. Até agora: %1$d km</string>
     <string name="fuel_of">%1$s de %2$s</string>
     <string name="fuel_low_mark">A marca mostra onde começa o aviso de pouco combustível.</string>
     <string name="fuel_by_trip">Por viagem</string>
+    <string name="fuel_by_trip_none">Para viagens de mais de 100 km. O nível de combustível é demasiado impreciso para as mais curtas.</string>
     <string name="outside">Exterior</string>
     <string name="outside_ice">Na parte sombreada é possível haver gelo.</string>
     <string name="value_missing">Sem valor</string>
@@ -86,5 +87,55 @@
     <string name="gear_drive">Condução</string>
     <string name="gauge_litres">litros</string>
     <string name="gauge_of_litres">de %1$d L</string>
-    <string name="gauge_use_later">Após 20 km</string>
+    <string name="gauge_use_later">Após 100 km</string>
+    <string name="deck_car">Agora</string>
+    <string name="deck_here">Aqui</string>
+    <string name="deck_weather">Meteorologia · Open-Meteo.com</string>
+    <string name="deck_road">Aqui e no caminho</string>
+    <string name="deck_later">Aqui, nas próximas 12 horas</string>
+    <string name="deck_drive">Esta viagem, e em frente</string>
+    <string name="card_ahead_none">depois de conduzir um pouco</string>
+    <string name="deck_soon">Agora e nas próximas horas</string>
+    <string name="deck_hours">Mais tarde aqui</string>
+    <string name="deck_ahead">Em frente, e os seus locais</string>
+    <string name="card_in">em %1$d min</string>
+    <string name="card_now">Agora</string>
+    <string name="card_before_low">aviso em %1$d km</string>
+    <string name="card_heading">Direção</string>
+    <string name="card_time">Tempo</string>
+    <string name="card_moving">%1$d min a andar</string>
+    <string name="card_average_speed">Velocidade média</string>
+    <string name="card_without_stops">sem paragens</string>
+    <string name="card_use_later">de %1$d km precisos</string>
+    <string name="card_use_about">≈ em %1$d km</string>
+    <string name="card_since_start">desde o início</string>
+    <string name="card_most">no máximo</string>
+    <string name="card_least">no mínimo</string>
+    <string name="card_visibility">Visibilidade</string>
+    <string name="card_humidity">Humidade</string>
+    <string name="card_temperature">Temperatura</string>
+    <string name="card_temperature_later">Próximas 12 h</string>
+    <string name="card_rain_soon">Chuva, 2 h</string>
+    <string name="card_rain_later">Chuva, 12 h</string>
+    <string name="card_dry">sem chuva</string>
+    <string name="card_gusts">Rajadas</string>
+    <string name="card_gusts_later">Rajadas, 12 h</string>
+    <string name="card_gusts_from">Rajadas de %1$s</string>
+    <string name="card_gusts_front">Rajadas de frente</string>
+    <string name="card_gusts_behind">Rajadas de trás</string>
+    <string name="card_gusts_left">Rajadas da esq.</string>
+    <string name="card_gusts_right">Rajadas da dir.</string>
+    <string name="card_place_none">Ainda não guardado. Estacione e abra Configurar</string>
+    <string name="card_unknown">Não se sabe</string>
+    <string name="alert_rain_short">Chuva</string>
+    <string-array name="cardinals">
+        <item>N</item>
+        <item>NE</item>
+        <item>E</item>
+        <item>SE</item>
+        <item>S</item>
+        <item>SO</item>
+        <item>O</item>
+        <item>NO</item>
+    </string-array>
 </resources>

@@ -52,13 +52,13 @@ class NowScreenTest {
 
     @Test
     fun `shows the car's values`() = assertEquals(
-        "Outside 18 °C · Fuel 17 L · Range 180 km", vehicle(TelemetrySnapshot(Connection.CONNECTED, readings())),
+        "Outside 17 °C · Fuel 17 L · Range 180 km", vehicle(TelemetrySnapshot(Connection.CONNECTED, readings())),
     )
 
     @Test
     fun `leaves out what is missing or old`() {
         val some = readings() - Signal.SPEED + (Signal.RANGE to Reading(179.5, 60_000, Quality.STALE))
-        assertEquals("Outside 18 °C · Fuel 17 L", vehicle(TelemetrySnapshot(Connection.CONNECTED, some)))
+        assertEquals("Outside 17 °C · Fuel 17 L", vehicle(TelemetrySnapshot(Connection.CONNECTED, some)))
         assertEquals("Data interrupted", vehicle(TelemetrySnapshot(Connection.CONNECTED, readings(Quality.STALE))))
     }
 
@@ -78,7 +78,7 @@ class NowScreenTest {
 
     @Test
     fun `invented values are marked`() =
-        assertEquals("DEMO · Outside 18 °C", vehicle(TelemetrySnapshot(Connection.CONNECTED, readings().filterKeys { it == Signal.OUTSIDE_TEMPERATURE }, demo = true)))
+        assertEquals("DEMO · Outside 17 °C", vehicle(TelemetrySnapshot(Connection.CONNECTED, readings().filterKeys { it == Signal.OUTSIDE_TEMPERATURE }, demo = true)))
 
     @Test
     fun `shows the weather and names its source`() =
@@ -138,7 +138,7 @@ class NowScreenTest {
             "Meteorologia" to listOf("12 °C · Chuva · Rajadas 45 km/h", "Há 30 min · Weather data by Open-Meteo.com"),
             "Mais à frente" to listOf("Conhecido após alguns minutos de viagem"),
             "Avisos" to listOf("Vento lateral forte dentro de 10 min · 70 km/h", "Prepare-se para abrandar"),
-            "Veículo" to listOf("Exterior 18 °C · Combustível 17 L · Autonomia 180 km"),
+            "Veículo" to listOf("Exterior 17 °C · Combustível 17 L · Autonomia 180 km"),
         ),
         rows(
             TelemetrySnapshot(Connection.CONNECTED, readings()), sky.copy(fetchedAt = now - 30 * 60_000),

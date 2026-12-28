@@ -4,10 +4,13 @@ import android.app.Activity
 import android.content.Context
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
+import androidx.car.app.versioning.CarAppApiLevels
 import io.github.ajmcastro.telemetrydashboard.carapp.AlertSound
 import io.github.ajmcastro.telemetrydashboard.carapp.Chime
+import io.github.ajmcastro.telemetrydashboard.carapp.cards.CardsScreen
 import io.github.ajmcastro.telemetrydashboard.carapp.screens.GaugesScreen
 import io.github.ajmcastro.telemetrydashboard.carapp.screens.Live
+import io.github.ajmcastro.telemetrydashboard.carapp.screens.Page
 import io.github.ajmcastro.telemetrydashboard.data.history.History
 import io.github.ajmcastro.telemetrydashboard.ui.parked.DashboardActivity
 
@@ -15,8 +18,12 @@ import io.github.ajmcastro.telemetrydashboard.ui.parked.DashboardActivity
 object Extras {
     val dashboard: Class<out Activity>? = DashboardActivity::class.java
 
-    /** Opened from "Vehicle" on the driving screen. */
-    val gauges: ((CarContext, Live) -> Screen)? = ::GaugesScreen
+    /** Drawn instruments instead of rows, where the car can show them. Null if this page has nothing better than its rows. */
+    fun screen(page: Page, api: Int): ((CarContext, Live) -> Screen)? = when {
+        api >= CarAppApiLevels.LEVEL_8 -> { context, live -> CardsScreen(context, live, page) }
+        api >= CarAppApiLevels.LEVEL_4 && page == Page.VEHICLE -> ::GaugesScreen
+        else -> null
+    }
 
     fun alertSound(context: Context): AlertSound? = Chime(context)
 

@@ -46,6 +46,7 @@
     <string name="sky_partly_cloudy">Partly cloudy</string>
     <string name="sky_cloudy">Cloudy</string>
     <string name="sky_fog">Fog</string>
+    <string name="sky_mist">Mist</string>
     <string name="sky_drizzle">Drizzle</string>
     <string name="sky_rain">Rain</string>
     <string name="sky_heavy_rain">Heavy rain</string>

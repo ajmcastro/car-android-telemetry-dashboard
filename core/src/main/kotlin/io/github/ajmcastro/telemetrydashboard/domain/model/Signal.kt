@@ -1,5 +1,7 @@
 package io.github.ajmcastro.telemetrydashboard.domain.model
 
+import kotlin.math.floor
+
 /**
  * Everything the app can show or judge about the car, whatever it comes from. Screens and alerts use only these names.
  *
@@ -72,6 +74,9 @@ data class TelemetrySnapshot(
 ) {
     /** The value, only if it still holds. */
     fun current(signal: Signal): Double? = readings[signal]?.takeIf { it.quality != Quality.STALE }?.value
+
+    /** °C as the car's own display shows it: rounded down. */
+    val outside: Int? get() = current(Signal.OUTSIDE_TEMPERATURE)?.let { floor(it).toInt() }
 }
 
 /** How well the car reports while moving. Shown by the check screen after a drive. */

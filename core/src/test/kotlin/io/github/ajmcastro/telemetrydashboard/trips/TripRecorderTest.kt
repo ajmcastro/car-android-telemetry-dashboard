@@ -7,6 +7,8 @@ import io.github.ajmcastro.telemetrydashboard.domain.model.Quality
 import io.github.ajmcastro.telemetrydashboard.domain.model.Reading
 import io.github.ajmcastro.telemetrydashboard.domain.model.Signal
 import io.github.ajmcastro.telemetrydashboard.domain.model.TelemetrySnapshot
+import io.github.ajmcastro.telemetrydashboard.domain.trips.FuelUse
+import io.github.ajmcastro.telemetrydashboard.domain.trips.Trip
 import io.github.ajmcastro.telemetrydashboard.domain.trips.TripRecorder
 import io.github.ajmcastro.telemetrydashboard.simulator.MemoryTripStore
 import io.github.ajmcastro.telemetrydashboard.simulator.simulatedTrips
@@ -107,7 +109,20 @@ class TripRecorderTest {
         drive(1_000, 100.0, fuel = 48.5)
         val trip = trips.single().trip
         assertEquals(3.5, trip.fuelUsed!!, 0.001)
-        assertEquals(6.3, trip.consumption!!, 0.05)
+        assertNull("55 km and 3.5 L are too little for an average", trip.consumption)
+    }
+
+    @Test
+    fun `averages the use over many trips, also those on which the level stood still`() {
+        fun trip(distance: Double, drop: Double) = Trip(start = 0, end = 1, distance = distance, fuelFrom = 50.0, fuelNow = 50.0 - drop)
+        // As in a real car after refuelling: nothing at first, then too much.
+        val day = listOf(trip(22.0, 2.3), trip(14.0, 1.1), trip(11.0, 0.0), trip(13.0, 0.0))
+        assertNull(FuelUse.of(day).per100)
+        assertEquals(60.0, FuelUse.of(day).distance, 0.001)
+        assertEquals(7.4, FuelUse.of(day + trip(60.0, 5.48)).per100!!, 0.01)
+        assertEquals("old tanks don't count", 7.0, FuelUse.of(List(3) { trip(1_000.0, 70.0) }).per100!!, 0.01)
+        assertEquals("a level that rose a little is no gain", 0.0, trip(10.0, -0.3).fuelDrop!!, 0.0)
+        assertEquals(6.0, trip(300.0, 18.0).consumption!!, 0.01)
     }
 
     @Test

@@ -35,7 +35,10 @@ ignition is switched off.
 | **Weather** | Temperature, sky and gusts here | The next hours |
 | **Ahead** | The weather straight on | 10, 20 and 30 minutes ahead, and your saved places |
 | **Alerts** | The most important alert and what to do | All alerts, and which couldn't be checked |
-| **Vehicle** | Outside temperature, fuel, range | **Gauges** (`personal` only): one large panel with fuel, range, outside temperature and gear, beside alerts and this drive |
+| **Vehicle** | Outside temperature, fuel, range | **Gauges** (`personal` only): fuel, range, gear, outside temperature, this drive and alerts |
+
+In `personal`, on cars with Car API 8, these pages show drawn instruments instead of rows, up to 14 when parked. While you drive, the car allows fewer, and shows the most
+important first. An amber line or mark is where an alert begins, and an amber frame means that this value is beyond it.
 
 "Ahead" doesn't know your route. It follows the direction and pace of the last minutes, so it's most useful on a long road.
 
@@ -68,7 +71,7 @@ Tap **Dashboard**. The car covers it as soon as you drive.
 |---|---|
 | **Overview** | Whether all is well. The band on top follows the time of day and the weather |
 | **Drive** | This drive or the last: speed over time, distance, outside temperature |
-| **Fuel** | Level, range, and average use after about 50 km of recorded trips |
+| **Fuel** | Level, range, and average use after 100 km of recorded trips and 6 L of fuel |
 | **Weather** | Next hours, straight on, saved places |
 | **Trips** | Every recorded drive, with charts and alerts |
 

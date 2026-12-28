@@ -40,7 +40,7 @@ fun slotLine(context: Context, slot: Slot?, demo: Boolean): String? {
     if (slot == null) return null
     val values = listOfNotNull(
         slot.temperature?.let { context.getString(R.string.unit_temperature, it.roundToInt()) },
-        slot.sky?.let { context.getString(it.label) },
+        slot.label?.let { context.getString(it) },
         slot.gusts?.takeIf { it >= NOTABLE_GUSTS }?.let { context.getString(R.string.weather_gusts, it.roundToInt()) },
     ).joinToString(" · ").ifEmpty { return null }
     return if (demo) context.getString(R.string.vehicle_demo, values) else values
@@ -51,12 +51,13 @@ private const val NOTABLE_GUSTS = 40.0 // km/h
 /** Minutes. A little more than between two refreshes. */
 private const val FRESH = 20
 
-private val Sky.label
-    get() = when (this) {
+val Slot.label
+    get() = when (sky) {
+        null -> null
         Sky.CLEAR -> R.string.sky_clear
         Sky.PARTLY_CLOUDY -> R.string.sky_partly_cloudy
         Sky.CLOUDY -> R.string.sky_cloudy
-        Sky.FOG -> R.string.sky_fog
+        Sky.FOG -> if (mist) R.string.sky_mist else R.string.sky_fog
         Sky.DRIZZLE -> R.string.sky_drizzle
         Sky.RAIN -> R.string.sky_rain
         Sky.HEAVY_RAIN -> R.string.sky_heavy_rain
