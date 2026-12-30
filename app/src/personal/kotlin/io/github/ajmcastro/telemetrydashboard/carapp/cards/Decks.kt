@@ -141,7 +141,7 @@ class Decks(private val context: Context, private val live: Live) {
         val per100 = if (car.demo) car.current(Signal.CONSUMPTION) else use.per100
         val outside = trace(points) { it.outside }
         val fuel = trace(points) { it.fuel }
-        val drop = trip?.fuelDrop
+        val drop = trip?.fuelDrop?.let { it * track.scale }
         return listOf(
             Card(
                 text(R.string.fuel_consumption),

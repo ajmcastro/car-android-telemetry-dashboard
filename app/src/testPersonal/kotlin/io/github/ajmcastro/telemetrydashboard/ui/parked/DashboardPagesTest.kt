@@ -14,7 +14,9 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ApplicationProvider
 import io.github.ajmcastro.telemetrydashboard.domain.TelemetryHub
@@ -23,6 +25,8 @@ import io.github.ajmcastro.telemetrydashboard.domain.insights.InsightKind
 import io.github.ajmcastro.telemetrydashboard.domain.insights.Insights
 import io.github.ajmcastro.telemetrydashboard.domain.model.Connection
 import io.github.ajmcastro.telemetrydashboard.domain.model.TelemetrySnapshot
+import io.github.ajmcastro.telemetrydashboard.domain.trips.Refuel
+import io.github.ajmcastro.telemetrydashboard.domain.trips.Trip
 import io.github.ajmcastro.telemetrydashboard.domain.weather.Ahead
 import io.github.ajmcastro.telemetrydashboard.domain.weather.Forecast
 import io.github.ajmcastro.telemetrydashboard.domain.weather.Place
@@ -166,6 +170,30 @@ abstract class DashboardPagesTest(private val screen: String, private val qualif
 
     @Test
     fun `fuel`() = page("fuel", full(scenario = Scenario.LOW_FUEL), Page.FUEL)
+
+    private val long = Trip(9, noon - 9_000_000, noon - 600_000, 390.0, 9_000_000, fuelFrom = 56.0, fuelNow = 25.8)
+    private val refuel = Refuel(1, noon - 300_000, 25.8, 56.0)
+
+    @Test
+    fun `fuel after refuelling`() {
+        val entered = mutableListOf<Double?>()
+        compose.setContent {
+            CanopyTheme(true) {
+                Dashboard(full().copy(trips = listOf(long), refuels = listOf(refuel)), DashboardActions(onPumped = { _, litres -> entered += litres }), Page.FUEL)
+            }
+        }
+        settle()
+        fun tap(text: String, times: Int = 1) = repeat(times) { compose.onNodeWithText(text).performScrollTo().performClick() }
+        tap("−1", 5)
+        tap(if (screen.endsWith("pt")) "−0,1" else "−0.1", 3)
+        settle()
+        check("fuel-refuelled")
+        tap(if (screen.endsWith("pt")) "Guardar" else "Save")
+        assertEquals(listOf(24.9), entered)
+    }
+
+    @Test
+    fun `fuel corrected by the pump`() = page("fuel-corrected", full().copy(trips = listOf(long), refuels = listOf(refuel.copy(litres = 25.0))), Page.FUEL, dark = false)
 
     @Test
     fun `fuel without data`() = page("fuel-empty", DashboardState(time = noon), Page.FUEL)

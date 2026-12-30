@@ -189,6 +189,7 @@ class DecksTest {
         assertEquals("24" to "27 min", short.card("This drive").let { it.number to it.note })
         assertEquals(listOf("77", "of 100 km needed"), short.card("Average use").let { listOf(it.number, it.note) })
         assertEquals("−1.8", short[1].cards.first { it.name == "Fuel" }.number)
+        assertEquals("corrected by the pump", "−1.5", decks.gauges(Track(trip, points, scale = 0.83))[1].cards.first { it.name == "Fuel" }.number)
         assertEquals("21 min moving", short.card("Time").note)
         assertEquals(listOf("7.5", "≈ over 312 km"), decks.gauges(Track(trip, points, FuelUse(312.0, 23.4))).card("Average use").let { listOf(it.number, it.note) })
         val over = decks.gauges(Track(trip.copy(end = now - 11 * 60_000), points))

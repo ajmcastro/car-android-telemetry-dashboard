@@ -91,13 +91,14 @@ class DashboardActivity : ComponentActivity() {
             val insights by conditions.insights.collectAsStateWithLifecycle()
             val position by conditions.position.collectAsStateWithLifecycle()
             val recorded by history.trips.collectAsStateWithLifecycle(emptyList())
+            val refuels by history.refuels.collectAsStateWithLifecycle(emptyList())
             val invented = remember(demo) { if (demo == null) emptyList() else simulatedTrips(System.currentTimeMillis()) }
             CanopyTheme {
                 if (restricted) Cover() else {
                     Dashboard(
                         state = DashboardState(
                             car, weather, insights, position, time, demo = demo != null,
-                            trips = if (demo == null) recorded else invented.map(TripRecord::trip), note = note,
+                            trips = if (demo == null) recorded else invented.map(TripRecord::trip), refuels = if (demo == null) refuels else emptyList(), note = note,
                         ),
                         actions = DashboardActions(
                             load = { trip -> if (demo == null) history.load(trip) else invented.firstOrNull { it.trip.id == trip.id } },
@@ -106,6 +107,7 @@ class DashboardActivity : ComponentActivity() {
                             onClose = ::finish,
                             onSave = ::choosePlace,
                             onDelete = { trip -> lifecycleScope.launch { if (trip == null) history.deleteAll() else history.delete(trip) } },
+                            onPumped = { refuel, litres -> lifecycleScope.launch { history.pumped(refuel, litres) } },
                         ),
                     )
                 }

@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import io.github.ajmcastro.telemetrydashboard.R
 import io.github.ajmcastro.telemetrydashboard.domain.insights.Insights
 import io.github.ajmcastro.telemetrydashboard.domain.model.TelemetrySnapshot
+import io.github.ajmcastro.telemetrydashboard.domain.trips.Refuel
 import io.github.ajmcastro.telemetrydashboard.domain.trips.Trip
 import io.github.ajmcastro.telemetrydashboard.domain.trips.TripRecord
 import io.github.ajmcastro.telemetrydashboard.domain.weather.Position
@@ -70,6 +71,8 @@ data class DashboardState(
     val demo: Boolean = false,
     /** Newest first. */
     val trips: List<Trip> = emptyList(),
+    /** Newest first. */
+    val refuels: List<Refuel> = emptyList(),
     /** What became of the last file. */
     @param:StringRes val note: Int? = null,
 )
@@ -83,6 +86,8 @@ class DashboardActions(
     val onSave: (Trip) -> Unit = {},
     /** Null for all of them. */
     val onDelete: (Trip?) -> Unit = {},
+    /** The litres from the pump, or null to leave the refuelling out. */
+    val onPumped: (Refuel, Double?) -> Unit = { _, _ -> },
 )
 
 enum class Page(@param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
@@ -105,7 +110,7 @@ fun Dashboard(state: DashboardState, actions: DashboardActions, start: Page = Pa
                 when (page) {
                     Page.OVERVIEW -> OverviewPage(state, actions)
                     Page.DRIVE -> DrivePage(state, actions)
-                    Page.FUEL -> FuelPage(state)
+                    Page.FUEL -> FuelPage(state, actions)
                     Page.WEATHER -> WeatherPage(state)
                     Page.TRIPS -> TripsPage(state, actions)
                 }

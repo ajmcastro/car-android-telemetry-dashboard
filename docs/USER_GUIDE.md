@@ -71,7 +71,7 @@ Tap **Dashboard**. The car covers it as soon as you drive.
 |---|---|
 | **Overview** | Whether all is well. The band on top follows the time of day and the weather |
 | **Drive** | This drive or the last: speed over time, distance, outside temperature |
-| **Fuel** | Level, range, and average use after 100 km of recorded trips and 6 L of fuel |
+| **Fuel** | Level, range, and average use after 100 km of recorded trips and 6 L of fuel. After refuelling, enter the litres from the pump here: they correct the average, because the car's fuel level isn't exact |
 | **Weather** | Next hours, straight on, saved places |
 | **Trips** | Every recorded drive, with charts and alerts |
 

@@ -2,7 +2,13 @@
 
 Dates are the days of the commits. Every version so far was for internal testing.
 
-## 0.12.1 (version code 14) – not released yet
+## 0.13.0 (version code 15) – not released yet
+
+### Added
+- **Refuelling** on the dashboard's Fuel page (`personal`). Canopy notices when the tank was filled, and asks for the litres from the pump. They correct the average
+  use and the fuel used per trip, because the fuel level of the car isn't exact: over 390 km it fell by a fifth more than the car's trip computer counted.
+
+## 0.12.1 (14) – 28 December 2026
 
 ### Changed
 - The instrument pages have two rows of seven cards. The Mazda has no room for an eighth, which had stood alone in a row of its own, so that pages had to be scrolled.

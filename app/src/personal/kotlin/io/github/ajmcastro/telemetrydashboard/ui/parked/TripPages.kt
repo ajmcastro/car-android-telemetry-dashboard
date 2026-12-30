@@ -53,6 +53,7 @@ import io.github.ajmcastro.telemetrydashboard.domain.trips.Trip
 import io.github.ajmcastro.telemetrydashboard.domain.trips.TripPoint
 import io.github.ajmcastro.telemetrydashboard.domain.trips.TripRecord
 import io.github.ajmcastro.telemetrydashboard.domain.trips.TripRecorder
+import io.github.ajmcastro.telemetrydashboard.domain.trips.scale
 import io.github.ajmcastro.telemetrydashboard.domain.trips.trend
 import io.github.ajmcastro.telemetrydashboard.ui.components.Primary
 import io.github.ajmcastro.telemetrydashboard.ui.components.Secondary
@@ -139,7 +140,7 @@ private fun TripView(trip: Trip, title: String, state: DashboardState, actions: 
             Figure(stringResource(R.string.trip_moving), duration(trip.movingMillis))
             trip.averageSpeed?.let { Figure(stringResource(R.string.trip_average), stringResource(R.string.unit_speed, it.roundToInt())) }
             Figure(stringResource(R.string.trip_top), stringResource(R.string.unit_speed, trip.topSpeed.roundToInt()))
-            trip.fuelUsed?.let { Figure(stringResource(R.string.trip_fuel), stringResource(R.string.unit_litres_exact, it)) }
+            trip.fuelUsed(state.refuels.scale())?.let { Figure(stringResource(R.string.trip_fuel), stringResource(R.string.unit_litres_exact, it)) }
         }
     }
     val loaded = record?.takeIf { it.trip.id == trip.id } ?: return

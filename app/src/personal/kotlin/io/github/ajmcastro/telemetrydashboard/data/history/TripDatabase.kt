@@ -9,6 +9,8 @@ import androidx.core.database.getDoubleOrNull
 import androidx.core.database.getIntOrNull
 import androidx.core.database.sqlite.transaction
 import io.github.ajmcastro.telemetrydashboard.domain.insights.InsightKind
+import io.github.ajmcastro.telemetrydashboard.domain.trips.Refuel
+import io.github.ajmcastro.telemetrydashboard.domain.trips.RefuelStore
 import io.github.ajmcastro.telemetrydashboard.domain.trips.Trip
 import io.github.ajmcastro.telemetrydashboard.domain.trips.TripAlert
 import io.github.ajmcastro.telemetrydashboard.domain.trips.TripPoint
@@ -17,12 +19,12 @@ import io.github.ajmcastro.telemetrydashboard.domain.trips.TripStore
 import io.github.ajmcastro.telemetrydashboard.domain.weather.Position
 
 /**
- * Trips in Android's own database. Three small tables don't need a library.
+ * Trips and refuellings in Android's own database. Four small tables don't need a library.
  *
  * @param limit bytes. When a trip begins and more is in use, the oldest trips go.
  */
 class TripDatabase(context: Context, name: String? = "trips.db", private val limit: Long = LIMIT) :
-    SQLiteOpenHelper(context, name, null, VERSION), TripStore {
+    SQLiteOpenHelper(context, name, null, VERSION), TripStore, RefuelStore {
 
     override fun onConfigure(db: SQLiteDatabase) {
         db.setForeignKeyConstraintsEnabled(true)
@@ -45,10 +47,44 @@ class TripDatabase(context: Context, name: String? = "trips.db", private val lim
                 "until INTEGER NOT NULL, value REAL, minutes INTEGER NOT NULL, crosswind INTEGER NOT NULL, " +
                 "PRIMARY KEY (trip, kind, since)) WITHOUT ROWID",
         )
+        addRefuels(db)
     }
 
-    /** Nothing to do yet. A new version adds its steps here and keeps the trips. */
-    override fun onUpgrade(db: SQLiteDatabase, from: Int, to: Int) = Unit
+    /** Each version adds its steps here and keeps the trips. */
+    override fun onUpgrade(db: SQLiteDatabase, from: Int, to: Int) {
+        if (from < 2) addRefuels(db)
+    }
+
+    private fun addRefuels(db: SQLiteDatabase) =
+        db.execSQL("CREATE TABLE refuel (id INTEGER PRIMARY KEY, time INTEGER NOT NULL, level_before REAL NOT NULL, level_after REAL NOT NULL, litres REAL)")
+
+    override fun newestRefuel(): Refuel? = refuels().firstOrNull()
+
+    /** Newest first. */
+    fun refuels(): List<Refuel> = readableDatabase.rawQuery("SELECT * FROM refuel ORDER BY time DESC", null).map {
+        Refuel(it.getLong(0), it.getLong(1), it.getDouble(2), it.getDouble(3), it.getDoubleOrNull(4))
+    }
+
+    override fun add(refuel: Refuel): Refuel = refuel.copy(
+        id = writableDatabase.insertOrThrow(
+            "refuel", null,
+            ContentValues().apply {
+                put("time", refuel.time)
+                put("level_before", refuel.before)
+                put("level_after", refuel.after)
+                put("litres", refuel.litres)
+            },
+        ),
+    )
+
+    override fun raise(id: Long, after: Double) = change(id, "level_after", after)
+
+    /** @param litres from the pump, or null to leave this refuelling out. */
+    fun pumped(id: Long, litres: Double?) = change(id, "litres", litres)
+
+    private fun change(id: Long, column: String, value: Double?) {
+        writableDatabase.update("refuel", ContentValues().apply { put(column, value) }, "id = ?", arrayOf("$id"))
+    }
 
     override fun newest(): Trip? = trips("LIMIT 1").firstOrNull()
 
@@ -154,7 +190,7 @@ class TripDatabase(context: Context, name: String? = "trips.db", private val lim
     private fun <T> Cursor.map(read: (Cursor) -> T): List<T> = use { buildList { while (it.moveToNext()) add(read(it)) } }
 
     companion object {
-        const val VERSION = 1
+        const val VERSION = 2
 
         /** An hour of driving takes about 0.3 MB, so this is years. */
         const val LIMIT = 100L * 1024 * 1024

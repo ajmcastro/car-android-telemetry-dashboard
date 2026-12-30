@@ -37,6 +37,15 @@
     <string name="fuel_range">Range</string>
     <string name="fuel_consumption">Average use</string>
     <string name="fuel_consumption_hint">Estimated from the fuel level over %1$d km of recorded trips</string>
+    <string name="fuel_consumption_pump">Estimated over %1$d km of recorded trips, corrected with the litres from the pump</string>
+    <string name="refuel_title">Refuelling</string>
+    <string name="refuel_none">When you have refuelled, enter the litres from the pump here. They correct the average use, because the fuel level of the car isn\'t exact.</string>
+    <string name="refuel_ask">The level rose by %1$.1f L. What did the pump show?</string>
+    <string name="refuel_pump">By the pump</string>
+    <string name="refuel_level">By the level</string>
+    <string name="refuel_save">Save</string>
+    <string name="refuel_change">Change</string>
+    <string name="refuel_leave_out">Leave out</string>
     <string name="fuel_consumption_none">Known after 100 km of recorded trips and 6 L of fuel. So far: %1$d km</string>
     <string name="fuel_of">%1$s of %2$s</string>
     <string name="fuel_low_mark">The mark shows where the low fuel alert begins.</string>

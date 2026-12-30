@@ -37,6 +37,15 @@
     <string name="fuel_range">Autonomia</string>
     <string name="fuel_consumption">Consumo médio</string>
     <string name="fuel_consumption_hint">Estimado pelo nível de combustível em %1$d km de viagens gravadas</string>
+    <string name="fuel_consumption_pump">Estimado em %1$d km de viagens gravadas, corrigido com os litros da bomba</string>
+    <string name="refuel_title">Abastecimento</string>
+    <string name="refuel_none">Depois de abastecer, indique aqui os litros da bomba. Corrigem o consumo médio, porque o nível de combustível do carro não é exato.</string>
+    <string name="refuel_ask">O nível subiu %1$.1f L. Quanto mostrou a bomba?</string>
+    <string name="refuel_pump">Pela bomba</string>
+    <string name="refuel_level">Pelo nível</string>
+    <string name="refuel_save">Guardar</string>
+    <string name="refuel_change">Alterar</string>
+    <string name="refuel_leave_out">Não contar</string>
     <string name="fuel_consumption_none">Conhecido após 100 km de viagens gravadas e 6 L de combustível. Até agora: %1$d km</string>
     <string name="fuel_of">%1$s de %2$s</string>
     <string name="fuel_low_mark">A marca mostra onde começa o aviso de pouco combustível.</string>

@@ -110,7 +110,7 @@ class GaugesScreen(
 
     private fun use(): String {
         val car = live.snapshots.value
-        val use = if (car.demo) car.current(Signal.CONSUMPTION) else drive?.consumption
+        val use = if (car.demo) car.current(Signal.CONSUMPTION) else drive?.consumption(History.of(carContext).track.value.scale)
         return if (use == null) text(R.string.gauge_use_later) else "≈ " + String.format(Locale.getDefault(), "%.1f", use) + " L/100 km"
     }
 

@@ -4,7 +4,7 @@ What only a real car can answer. Emulator results don't count here.
 
 **Status: run on 24 December 2026 with 0.1.1 and 0.1.2. Everything passed except the adapter, which the car refuses.**
 The [drive with 0.2.0](#live-data-020) passed the same day, and the [drive with 0.4.0](#driving-screens-040) in the night after it.
-**Next:** the [two full rows](#two-full-rows-0121) of 0.12.1.
+**Next:** the first [refuelling](#refuelling-0130) with 0.13.0.
 The result columns below are empty for the next car.
 
 > [!WARNING]
@@ -175,8 +175,28 @@ Before you publish a photo of the weather, remember that it hints at where you a
 
 | # | Do | Expected | Result |
 |---|---|---|---|
-| 51 | Parked, open **Vehicle**, **Weather**, **Ahead** and **Alerts** | Two rows of up to seven cards, all visible without scrolling | |
-| 52 | After a longer trip, compare **Average use** with the car's own over the same way | Within about 1 L/100 km. It may read low until the next refuelling, because the level stands at "full" for a while | |
+| 51 | Parked, open **Vehicle**, **Weather**, **Ahead** and **Alerts** | Two rows of up to seven cards, all visible without scrolling | Passed |
+| 52 | After a longer trip, compare **Average use** with the car's own over the same way | Within about 1 L/100 km. It may read low until the next refuelling, because the level stands at "full" for a while | **Failed.** 7.8 L/100 km over 420 km, the car says 6.4 over the 390 km since refuelling. See below |
+
+**Result, 29 December 2026, with 0.12.1:** a trip of 294 km. Pages, range, outside temperature, gear and distance are right. The litres used are not:
+
+| | Car's trip computer | Fuel level, as Canopy reads it |
+|---|---|---|
+| Since refuelling, 390 km | 6.4 L/100 km, so about 25 L | 56 to 25.8 L: 30.2 L |
+| The trip, 294 km | 5.7 L/100 km over its last 278 km, so about 17 L in all | 50.2 to 25.8 L: 24.4 L, or 8.3 L/100 km |
+
+Canopy subtracts correctly, but the level this car gives to apps isn't a measured volume. It fell too slowly at first and then too fast, and over the whole
+390 km by about a fifth more than the trip computer counted. So a long way does **not** even it out, as 0.12.0 had assumed. Which of the two is
+closer to the truth, only the pump can tell: the litres filled in at the next full refuelling.
+
+## Refuelling (0.13.0)
+
+| # | Do | Expected | Result |
+|---|---|---|---|
+| 53 | Just before refuelling, photograph **Fuel** in the dashboard and the car's own **Efficiency** page | – | |
+| 54 | Fill the tank until the pump clicks off for the first time. Start the car, open **Fuel**, and wait up to half a minute | "Refuelling" shows the time and by how much the level rose | |
+| 55 | Set the litres that the pump showed, and tap **Save** | The average use changes at once, and "corrected with the litres from the pump" stands below it | |
+| 56 | Compare the corrected average with the car's from step 53 | Within about 0.5 L/100 km | |
 
 ## Report
 

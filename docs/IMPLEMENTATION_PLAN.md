@@ -5,7 +5,7 @@ weather and short driver alerts while driving, and a full telemetry dashboard wh
 built-in, installed through Google Play internal testing.
 
 **Status: M1 to M7 done. M5 to M8 passed their [car test](CAR_TEST.md#dashboard-and-trips-091) with 0.9.1, except for wrong icons.
-1.0 (M8) waits for the [car test of 0.12.1](CAR_TEST.md#two-full-rows-0121).** Milestones start only when the owner says so, and each ends with something that can be run and reviewed. On
+1.0 (M8) waits for the [first refuelling with 0.13.0](CAR_TEST.md#refuelling-0130).** Milestones start only when the owner says so, and each ends with something that can be run and reviewed. On
 25 December 2026 the owner started M5 to M8 together, without a pause for the mock-up of M6.
 
 **Changed after the car test of 24 December 2026:** the Mazda refuses the OBD adapter, so version 1 uses the car's own data.
@@ -267,6 +267,12 @@ Results from the CX-5 are of 24 December 2026 ([car test](CAR_TEST.md#report)).
 
 Computed: distance from speed over time, and average consumption from the fuel level. Both are marked **estimated**; the
 fuel level moves in steps, so consumption only means something over a longer distance.
+The [trip of 29 December 2026](CAR_TEST.md#two-full-rows-0121) showed that even 390 km aren't enough: the level fell by about a fifth more than the car's trip
+computer counted. The car offers apps neither its average consumption nor the fuel injected.
+
+Since 0.13.0 the pump corrects it: litres filled in, divided by the rise of the level, over the newest five refuellings that the driver entered, from 20 L on.
+A refuelling is a level at least 5 L higher for ten seconds. The factor applies to average use and fuel used, **not** to the litres left in the tank or the low
+fuel alert: those follow the car's own gauge, which errs on the safe side.
 
 The app asks the car what it supports. A signal that isn't available has no card, instead of a card with a dash.
 

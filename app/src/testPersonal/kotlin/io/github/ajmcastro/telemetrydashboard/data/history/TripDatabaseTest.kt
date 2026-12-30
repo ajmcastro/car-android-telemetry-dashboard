@@ -1,6 +1,7 @@
 package io.github.ajmcastro.telemetrydashboard.data.history
 
 import io.github.ajmcastro.telemetrydashboard.domain.insights.InsightKind
+import io.github.ajmcastro.telemetrydashboard.domain.trips.Refuel
 import io.github.ajmcastro.telemetrydashboard.domain.trips.Trip
 import io.github.ajmcastro.telemetrydashboard.domain.trips.TripAlert
 import io.github.ajmcastro.telemetrydashboard.domain.trips.TripPoint
@@ -76,6 +77,34 @@ class TripDatabaseTest {
         val kept = database.trips()
         assertTrue("${kept.size} trips, ${database.used()} bytes", kept.size in 2..8 && database.used() < 300_000)
         assertEquals("the newest stay", List(kept.size) { (11 - it) * 10_000_000L }, kept.map { it.start })
+    }
+
+    @Test
+    fun `an older version keeps its trips and learns about refuellings`() {
+        val trip = fill(0, 10)
+        database.writableDatabase.run {
+            execSQL("DROP TABLE refuel")
+            version = 1
+        }
+        database.close()
+        database = TripDatabase(context)
+        assertEquals(listOf(trip), database.trips())
+        assertEquals(10, database.record(trip).points.size)
+        assertNull(database.newestRefuel())
+    }
+
+    @Test
+    fun `the pump and the level don't overwrite each other`() {
+        val old = database.add(Refuel(time = 1, before = 10.0, after = 40.0))
+        val new = database.add(Refuel(time = 2, before = 12.0, after = 50.0))
+        database.pumped(new.id, 33.5)
+        database.raise(new.id, 56.0)
+        assertEquals(listOf(new.copy(after = 56.0, litres = 33.5), old), database.refuels())
+        database.pumped(new.id, null)
+        assertNull(database.newestRefuel()!!.litres)
+        fill(0, 3)
+        database.deleteAll()
+        assertEquals("they name no trip and no place", 2, database.refuels().size)
     }
 
     @Test

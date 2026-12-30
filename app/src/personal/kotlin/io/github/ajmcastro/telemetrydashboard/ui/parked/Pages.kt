@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,6 +20,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.ajmcastro.telemetrydashboard.R
@@ -42,7 +49,9 @@ import io.github.ajmcastro.telemetrydashboard.domain.model.Connection
 import io.github.ajmcastro.telemetrydashboard.domain.model.Quality
 import io.github.ajmcastro.telemetrydashboard.domain.model.Signal
 import io.github.ajmcastro.telemetrydashboard.domain.trips.FuelUse
+import io.github.ajmcastro.telemetrydashboard.domain.trips.Refuel
 import io.github.ajmcastro.telemetrydashboard.domain.trips.Trip
+import io.github.ajmcastro.telemetrydashboard.domain.trips.scale
 import io.github.ajmcastro.telemetrydashboard.domain.weather.Place
 import io.github.ajmcastro.telemetrydashboard.domain.weather.Position
 import io.github.ajmcastro.telemetrydashboard.domain.weather.Slot
@@ -52,6 +61,7 @@ import io.github.ajmcastro.telemetrydashboard.ui.components.Secondary
 import io.github.ajmcastro.telemetrydashboard.ui.components.body
 import io.github.ajmcastro.telemetrydashboard.ui.components.gap
 import java.util.TimeZone
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 // Overview: is everything fine?
@@ -229,7 +239,7 @@ private fun Rain(hour: Slot) {
 // Fuel: how far can I go?
 
 @Composable
-fun FuelPage(state: DashboardState) = Scrolling { wide ->
+fun FuelPage(state: DashboardState, actions: DashboardActions) = Scrolling { wide ->
     val car = state.car
     Panel {
         val litres = car.current(Signal.FUEL)?.let { stringResource(R.string.unit_litres_exact, it) }
@@ -244,33 +254,79 @@ fun FuelPage(state: DashboardState) = Scrolling { wide ->
         RangeBar(car.current(Signal.FUEL_PERCENT), 0.0..100.0, 0.0..Thresholds.FUEL, filled = true)
         Note(stringResource(R.string.fuel_low_mark))
     }
-    val use = FuelUse.of(state.trips)
+    val scale = state.refuels.scale()
+    val use = FuelUse.of(state.trips, scale)
     Pair(
         wide,
         { modifier ->
             Panel(modifier) {
                 Figure(stringResource(R.string.fuel_consumption), use.per100?.let { stringResource(R.string.unit_consumption, it) })
-                Note(stringResource(if (use.per100 == null) R.string.fuel_consumption_none else R.string.fuel_consumption_hint, use.distance.roundToInt()))
+                Note(stringResource(if (use.per100 == null) R.string.fuel_consumption_none else if (scale == 1.0) R.string.fuel_consumption_hint else R.string.fuel_consumption_pump, use.distance.roundToInt()))
             }
         },
         { modifier ->
             Panel(modifier, stringResource(R.string.fuel_by_trip)) {
-                val recent = state.trips.filter { it.consumption != null }.take(5)
+                val recent = state.trips.mapNotNull { trip -> trip.consumption(scale)?.let { trip to it } }.take(5)
                 if (recent.isEmpty()) Note(stringResource(R.string.fuel_by_trip_none))
-                val most = recent.maxOfOrNull { it.consumption!! } ?: 1.0
-                for (trip in recent) UseBar(trip, most)
+                val most = recent.maxOfOrNull { it.second } ?: 1.0
+                for ((trip, use) in recent) UseBar(trip, use, most)
             }
         },
     )
+    if (!state.demo) Refuelling(state.refuels.firstOrNull(), actions)
+}
+
+/** The level can't tell litres exactly, the pump can. */
+@Composable
+private fun Refuelling(refuel: Refuel?, actions: DashboardActions) = Panel(title = stringResource(R.string.refuel_title)) {
+    if (refuel == null) return@Panel Note(stringResource(R.string.refuel_none))
+    var changing by rememberSaveable(refuel.id) { mutableStateOf(false) }
+    val litres = refuel.litres
+    if (litres != null && !changing) {
+        Note(day(refuel.time))
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(gap), Alignment.CenterVertically) {
+            Figure(stringResource(R.string.refuel_pump), stringResource(R.string.unit_litres_exact, litres), Modifier.weight(1f))
+            Figure(stringResource(R.string.refuel_level), stringResource(R.string.unit_litres_exact, refuel.rise), Modifier.weight(1f))
+            Secondary(stringResource(R.string.refuel_change)) { changing = true }
+        }
+    } else {
+        // Tenths, so that adding them up stays exact.
+        var tenths by rememberSaveable(refuel.id, changing) { mutableIntStateOf(((litres ?: refuel.rise) * 10).roundToInt()) }
+        val possible = (refuel.possible.start * 10).roundToInt()..(refuel.possible.endInclusive * 10).roundToInt()
+        Note("${day(refuel.time)}. ${stringResource(R.string.refuel_ask, refuel.rise)}")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            for (step in listOf(-10, -1)) Step(step) { tenths = (tenths + step).coerceIn(possible) }
+            Text(
+                stringResource(R.string.unit_litres_exact, tenths / 10.0), Modifier.width(168.dp), color = MaterialTheme.colorScheme.onSurface, fontSize = 40.sp,
+                fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
+            )
+            for (step in listOf(1, 10)) Step(step) { tenths = (tenths + step).coerceIn(possible) }
+            Primary(stringResource(R.string.refuel_save)) {
+                changing = false
+                actions.onPumped(refuel, tenths / 10.0)
+            }
+            if (litres != null) Secondary(stringResource(R.string.refuel_leave_out)) {
+                changing = false
+                actions.onPumped(refuel, null)
+            }
+        }
+    }
+}
+
+/** @param tenths of a litre. */
+@Composable
+private fun Step(tenths: Int, onClick: () -> Unit) {
+    val size = abs(tenths) / 10.0
+    Secondary((if (tenths < 0) "−" else "+") + if (size < 1) stringResource(R.string.unit_plain, size) else "${size.toInt()}", onClick = onClick)
 }
 
 @Composable
-private fun UseBar(trip: Trip, most: Double) = Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+private fun UseBar(trip: Trip, use: Double, most: Double) = Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp)) {
         Note(day(trip.start), Modifier.weight(1f))
-        Line(stringResource(R.string.unit_consumption, trip.consumption!!))
+        Line(stringResource(R.string.unit_consumption, use))
     }
-    Box(Modifier.fillMaxWidth((trip.consumption!! / most).toFloat()).height(12.dp).clip(RoundedCornerShape(topEnd = 4.dp, bottomEnd = 4.dp)).background(MaterialTheme.colorScheme.primary))
+    Box(Modifier.fillMaxWidth((use / most).toFloat()).height(12.dp).clip(RoundedCornerShape(topEnd = 4.dp, bottomEnd = 4.dp)).background(MaterialTheme.colorScheme.primary))
 }
 
 // Weather: what is coming?

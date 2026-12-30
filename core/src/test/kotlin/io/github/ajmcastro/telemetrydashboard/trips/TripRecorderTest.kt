@@ -108,8 +108,8 @@ class TripRecorderTest {
         drive(1, 50.0, fuel = 50.0)
         drive(1_000, 100.0, fuel = 48.5)
         val trip = trips.single().trip
-        assertEquals(3.5, trip.fuelUsed!!, 0.001)
-        assertNull("55 km and 3.5 L are too little for an average", trip.consumption)
+        assertEquals(3.5, trip.fuelUsed()!!, 0.001)
+        assertNull("55 km and 3.5 L are too little for an average", trip.consumption())
     }
 
     @Test
@@ -122,15 +122,15 @@ class TripRecorderTest {
         assertEquals(7.4, FuelUse.of(day + trip(60.0, 5.48)).per100!!, 0.01)
         assertEquals("old tanks don't count", 7.0, FuelUse.of(List(3) { trip(1_000.0, 70.0) }).per100!!, 0.01)
         assertEquals("a level that rose a little is no gain", 0.0, trip(10.0, -0.3).fuelDrop!!, 0.0)
-        assertEquals(6.0, trip(300.0, 18.0).consumption!!, 0.01)
+        assertEquals(6.0, trip(300.0, 18.0).consumption()!!, 0.01)
     }
 
     @Test
     fun `names no fuel for a short trip`() {
         drive(100, 50.0, fuel = 20.0)
         drive(100, 50.0, fuel = 19.8)
-        assertNull(trips.single().trip.fuelUsed)
-        assertNull(trips.single().trip.consumption)
+        assertNull(trips.single().trip.fuelUsed())
+        assertNull(trips.single().trip.consumption())
     }
 
     @Test

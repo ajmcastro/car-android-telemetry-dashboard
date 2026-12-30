@@ -15,6 +15,7 @@
 - While Canopy runs, it records each drive: time, speed, distance, gear, fuel, outside temperature, alerts and the **exact
   position**, once per second.
 - Trips are stored in the app's own storage, where other apps can't read them. They are not encrypted beyond what the car itself does.
+- Each refuelling is kept as well: when it was, the fuel level before and after, and the litres that you enter. It has no position, and deleting trips leaves it.
 - The oldest trips are removed when they take more than 100 MB together.
 - You can delete one trip or all of them on the page **Trips**. Uninstalling the app or clearing its data removes everything.
 - **Save as a table** writes a trip to a place that you choose, if the car offers one. Positions within 1 km of the start and the
