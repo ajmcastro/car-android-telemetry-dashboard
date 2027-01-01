@@ -4,7 +4,7 @@ What only a real car can answer. Emulator results don't count here.
 
 **Status: run on 24 December 2026 with 0.1.1 and 0.1.2. Everything passed except the adapter, which the car refuses.**
 The [drive with 0.2.0](#live-data-020) passed the same day, and the [drive with 0.4.0](#driving-screens-040) in the night after it.
-**Next:** the first [refuelling](#refuelling-0130) with 0.13.0.
+**Next:** the [louder alert and more values](#louder-alert-and-more-values-0131) with 0.13.1.
 The result columns below are empty for the next car.
 
 > [!WARNING]
@@ -193,10 +193,35 @@ closer to the truth, only the pump can tell: the litres filled in at the next fu
 
 | # | Do | Expected | Result |
 |---|---|---|---|
-| 53 | Just before refuelling, photograph **Fuel** in the dashboard and the car's own **Efficiency** page | – | |
-| 54 | Fill the tank until the pump clicks off for the first time. Start the car, open **Fuel**, and wait up to half a minute | "Refuelling" shows the time and by how much the level rose | |
-| 55 | Set the litres that the pump showed, and tap **Save** | The average use changes at once, and "corrected with the litres from the pump" stands below it | |
-| 56 | Compare the corrected average with the car's from step 53 | Within about 0.5 L/100 km | |
+| 53 | Just before refuelling, photograph **Fuel** in the dashboard and the car's own **Efficiency** page | – | Done. Canopy 7.8 L/100 km, the car 6.5 |
+| 54 | Fill the tank until the pump clicks off for the first time. Start the car, open **Fuel**, and wait up to half a minute | "Refuelling" shows the time and by how much the level rose | Passed: 30.5 L |
+| 55 | Set the litres that the pump showed, and tap **Save** | The average use changes at once, and "corrected with the litres from the pump" stands below it | Passed: 26.0 L entered, 7.8 became 6.7 L/100 km |
+| 56 | Compare the corrected average with the car's from step 53 | Within about 0.5 L/100 km | Passed: 6.7, the car 6.5 |
+
+**Result, 1 January 2027, with 0.13.0:** the pump was right about the level. 26.0 L over the 392 km since the last full tank are 6.6 L/100 km, so the car's trip
+computer is good and the level showed 17 % too much. Afterwards a trip of 295 km, recorded at the same time by an OBD adapter with an iPhone:
+
+| The trip | Distance | Fuel | L/100 km |
+|---|---|---|---|
+| Engine's own counter of injected fuel (OBD) | 295.2 km | 18.9 L | 6.4 |
+| Car's trip computer | 293.9 km, reset 1.3 km after the start | about 18 L | 6.1 |
+| Canopy, corrected | 295.2 km | 16.7 L | 5.7 |
+
+- The distance is exact. Over all 716 recorded km Canopy says 6.3 L/100 km.
+- One trip stays rough, here 11 % too low: a full tank reads "full" for a while, so the start of the trip seems to use nothing.
+- **Fixed in 0.13.1:** after the stop the level climbed from about 36.4 to 39.8 L within three minutes, without refuelling. A trip that went on after such a stop took more than
+  2 L for a refuelling and counted too much fuel. At 5 L, Canopy would have asked for litres from a pump that never was.
+- Two weather alerts came on the way, crosswind and fog. Both were behind the bell, but **their sound wasn't heard**. Whether the car refused it or the road was louder
+  isn't known: 0.13.1 is louder and writes down what happened.
+
+## Louder alert and more values (0.13.1)
+
+| # | Do | Expected | Result |
+|---|---|---|---|
+| 57 | Parked, in **Set up**, under **Sound for a new alert**, tap **On** | Two tones, twice, clearly louder than before, but not startling | |
+| 58 | Open **Canopy Check** and photograph **Last alert sound** and all of **Vehicle data** | "Played to the end". The new lines say whether the car offers them | |
+| 59 | After a drive with a weather alert, photograph **Last alert sound** again | The time of the alert. Heard: fine. "Played to the end" but not heard: still too quiet. "Refused": the car's rules | |
+| 60 | After a longer trip, wait five minutes with the ignition on, then open **Fuel** | No question about a refuelling | |
 
 ## Report
 

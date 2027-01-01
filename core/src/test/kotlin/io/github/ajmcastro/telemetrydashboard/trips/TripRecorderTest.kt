@@ -113,6 +113,15 @@ class TripRecorderTest {
     }
 
     @Test
+    fun `a level that climbed during a stop is no refuelling`() {
+        drive(1_000, 100.0, fuel = 40.0)
+        drive(1, 100.0, fuel = 36.4)
+        drive(200, 0.0, fuel = 39.8)
+        drive(1_000, 100.0, fuel = 36.0)
+        assertEquals(4.0, trips.single().trip.fuelUsed()!!, 0.001)
+    }
+
+    @Test
     fun `averages the use over many trips, also those on which the level stood still`() {
         fun trip(distance: Double, drop: Double) = Trip(start = 0, end = 1, distance = distance, fuelFrom = 50.0, fuelNow = 50.0 - drop)
         // As in a real car after refuelling: nothing at first, then too much.

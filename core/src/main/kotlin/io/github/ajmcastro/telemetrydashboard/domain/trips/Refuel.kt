@@ -2,6 +2,7 @@ package io.github.ajmcastro.telemetrydashboard.domain.trips
 
 import io.github.ajmcastro.telemetrydashboard.domain.model.Signal
 import io.github.ajmcastro.telemetrydashboard.domain.model.TelemetrySnapshot
+import kotlin.math.abs
 
 /** Filling the tank, as the level showed it, and as the pump did. */
 data class Refuel(
@@ -36,8 +37,17 @@ fun List<Refuel>.scale(): Double {
 
 private const val ENOUGH = 20.0
 
+/**
+ * Litres. A level that rose by less is no refuelling. Driving and slopes move the fuel in the tank, and after a stop the Mazda's level climbed by more than three
+ * litres within three minutes.
+ */
+internal const val REFUELLED = 8.0
+
 /** Where refuellings are kept. */
 interface RefuelStore {
+    /** Litres when the level was last steady. Outlives the app, which Android may end while the tank is filled. */
+    var steady: Double?
+
     fun newestRefuel(): Refuel?
 
     /** @return the refuelling with its id. */
@@ -57,12 +67,14 @@ interface RefuelStore {
 class RefuelWatch(private val store: RefuelStore, last: Trip?) {
     private var newest = store.newestRefuel()
 
-    /** The lowest level since the last refuelling. */
-    private var level: Double? = newest?.takeIf { last?.fuelNow == null || it.time > last.end }?.after ?: last?.fuelNow
-    private var lowerSince: Long? = null
+    /** The last steady level. */
+    private var level: Double? = store.steady ?: newest?.takeIf { last?.fuelNow == null || it.time > last.end }?.after ?: last?.fuelNow
+
+    /** Since when, and around which value, the level has been steady. */
+    private var calm: Pair<Long, Double>? = null
     private var higherSince: Long? = null
 
-    /** @return whether something was stored. */
+    /** @return whether something was stored that is shown. */
     fun record(now: Long, car: TelemetrySnapshot): Boolean {
         if (car.demo) return false
         val fuel = car.current(Signal.FUEL) ?: return false
@@ -70,27 +82,33 @@ class RefuelWatch(private val store: RefuelStore, last: Trip?) {
         newest?.takeIf { now - it.time in 0..SETTLING && fuel > it.after }?.let {
             store.raise(it.id, fuel)
             newest = it.copy(after = fuel)
-            level = fuel
+            settle(now, fuel)
             return true
         }
         val known = level
-        lowerSince = if (known == null || fuel < known) lowerSince ?: now else null
-        higherSince = if (known != null && fuel >= known + LEAST) higherSince ?: now else null
-        // One wrong value, for example while the car starts, is neither an empty tank nor a full one.
-        if (lowerSince.let { it != null && now - it >= SURE_LOWER }) {
-            level = fuel
-            lowerSince = null
+        higherSince = if (known != null && fuel >= known + REFUELLED) higherSince ?: now else null
+        if (higherSince == null) {
+            val (since, around) = calm ?: (now to fuel).also { calm = it }
+            // Slowly up or down is the fuel settling or being used. Fast is a wrong value, or a gauge on its way up after refuelling.
+            if (abs(fuel - around) > CALM) calm = now to fuel else if (now - since >= SURE) settle(now, fuel)
         }
+        // One wrong value, for example while the car starts, is no full tank.
         if (higherSince.let { it == null || now - it < SURE_HIGHER }) return false
         newest = store.add(Refuel(time = now, before = known!!, after = fuel))
-        level = fuel
+        settle(now, fuel)
         higherSince = null
         return true
     }
 
+    private fun settle(now: Long, fuel: Double) {
+        calm = now to fuel
+        if (fuel != level) store.steady = fuel
+        level = fuel
+    }
+
     private companion object {
-        const val LEAST = 5.0 // litres. On a slope the level moves too.
-        const val SURE_LOWER = 30_000L
+        const val CALM = 2.0 // litres
+        const val SURE = 30_000L
         const val SURE_HIGHER = 10_000L
         const val SETTLING = 10 * 60_000L
     }

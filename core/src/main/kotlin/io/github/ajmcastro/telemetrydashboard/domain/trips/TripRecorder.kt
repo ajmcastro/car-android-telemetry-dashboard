@@ -90,7 +90,6 @@ class TripRecorder(private val store: TripStore) {
         private const val MAX_STEP = 3_000L
         private const val STARTED = 5.0 // km/h
         private const val MOVING = 1.0 // km/h
-        private const val REFUELLED = 2.0 // litres
         private const val WORTH_KEEPING = 0.3 // km. Less is moving the car, not a trip.
     }
 }

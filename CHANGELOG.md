@@ -2,7 +2,18 @@
 
 Dates are the days of the commits. Every version so far was for internal testing.
 
-## 0.13.0 (version code 15) – not released yet
+## 0.13.1 (version code 16) – not released yet
+
+### Fixed
+- A fuel level that climbs after a stop no longer counts as a refuelling. In the car it rose by more than 3 L within three minutes of parking. A refuelling is now a rise
+  of at least 8 L above the last steady level.
+- The sound of a weather alert wasn't heard on the road. It is louder by about 12 dB, comes twice, and is tried again for half a minute if the car refuses it.
+
+### Added
+- Canopy Check shows when an alert last sounded and what came of it, and asks the car for more: parking brake, low fuel warning, hybrid battery, fuel type, wheel
+  ticks, and the names of everything else it offers.
+
+## 0.13.0 (15) – 1 January 2027
 
 ### Added
 - **Refuelling** on the dashboard's Fuel page (`personal`). Canopy notices when the tank was filled, and asks for the litres from the pump. They correct the average

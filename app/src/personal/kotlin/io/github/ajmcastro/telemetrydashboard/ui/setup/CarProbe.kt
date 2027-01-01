@@ -15,10 +15,13 @@ import android.net.NetworkCapabilities
 import android.os.Build
 import io.github.ajmcastro.telemetrydashboard.BuildConfig
 import io.github.ajmcastro.telemetrydashboard.carapp.CarAppHost
+import io.github.ajmcastro.telemetrydashboard.carapp.Chime
 import io.github.ajmcastro.telemetrydashboard.probe.Finding
 import io.github.ajmcastro.telemetrydashboard.probe.ProbeReport
 import io.github.ajmcastro.telemetrydashboard.probe.ProbeSection
 import io.github.ajmcastro.telemetrydashboard.telemetry
+import java.text.DateFormat
+import java.util.Date
 import java.util.Locale
 
 /**
@@ -28,7 +31,7 @@ import java.util.Locale
 class CarProbe(private val context: Context) {
     private val packages = context.packageManager
 
-    fun report(): ProbeReport = ProbeReport(listOf(lastDrive(), system(), templates(), vehicle(), bluetooth(), surroundings()))
+    fun report(): ProbeReport = ProbeReport(listOf(lastDrive(), lastSound(), system(), templates(), vehicle(), bluetooth(), surroundings()))
 
     /** Collected while driving, when this screen is blocked. */
     private fun lastDrive(): ProbeSection {
@@ -40,6 +43,14 @@ class CarProbe(private val context: Context) {
             Finding("Longest gap", "%.1f s".format(Locale.ROOT, drive.longestSpeedGapMillis / 1000.0)),
             Finding("Top speed", "%.0f km/h".format(Locale.ROOT, drive.topSpeed)),
             Finding("Gears seen", drive.gears.joinToString(", ").ifEmpty { "None" }),
+        ))
+    }
+
+    private fun lastSound(): ProbeSection {
+        val (time, result) = Chime(context).last ?: return ProbeSection("Last alert sound", listOf(Finding("Played", "Not yet")))
+        return ProbeSection("Last alert sound", listOf(
+            Finding("Time", DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, Locale.UK).format(Date(time))),
+            Finding("Result", result),
         ))
     }
 
@@ -79,11 +90,16 @@ class CarProbe(private val context: Context) {
                 Finding("Driving restrictions now", attempt {
                     restrictions?.currentCarUxRestrictions?.isRequiresDistractionOptimization?.let(::yesNo) ?: "unknown"
                 }),
-            ) + wanted.map { Finding(it.label, read(properties, it)) })
+            ) + wanted.map { Finding(it.label, read(properties, it)) } + Finding("Everything else offered", attempt { others(properties) }))
         } finally {
             car.disconnect()
         }
     }
+
+    /** Only names: what they hold isn't known, so it isn't shown. */
+    private fun others(manager: CarPropertyManager?): String =
+        manager?.propertyList.orEmpty().map { it.propertyId }.filter { id -> wanted.none { it.id == id } }
+            .map { VehiclePropertyIds.toString(it) }.distinct().sorted().joinToString(", ").ifEmpty { "Nothing" }
 
     private fun read(manager: CarPropertyManager?, property: Property): String {
         if (manager == null) return "No property service"
@@ -93,7 +109,8 @@ class CarProbe(private val context: Context) {
             val config = manager.getCarPropertyConfig(property.id) ?: return@attempt "Not offered"
             val area = config.areaIds.firstOrNull() ?: 0
             val value = manager.getProperty<Any>(property.id, area)?.value ?: return@attempt "Offered, no value"
-            if (property.private) "Offered" else "Offered: $value${property.unit}"
+            val text = if (value is Array<*>) value.joinToString(", ") else "$value"
+            if (property.private) "Offered" else "Offered: $text${property.unit}"
         }
     }
 
@@ -180,6 +197,13 @@ class CarProbe(private val context: Context) {
             Property("Fuel level", VehiclePropertyIds.FUEL_LEVEL, ENERGY),
             Property("Fuel tank size", VehiclePropertyIds.INFO_FUEL_CAPACITY, INFO),
             Property("Range", VehiclePropertyIds.RANGE_REMAINING, ENERGY, " m"),
+            Property("Fuel type, 1 is petrol", VehiclePropertyIds.INFO_FUEL_TYPE, INFO),
+            Property("Car's low fuel warning", VehiclePropertyIds.FUEL_LEVEL_LOW, ENERGY),
+            Property("Parking brake", VehiclePropertyIds.PARKING_BRAKE_ON, POWERTRAIN),
+            Property("Hybrid battery level", VehiclePropertyIds.EV_BATTERY_LEVEL, ENERGY, " Wh"),
+            Property("Hybrid battery size", VehiclePropertyIds.INFO_EV_BATTERY_CAPACITY, INFO, " Wh"),
+            Property("Hybrid battery charging", VehiclePropertyIds.EV_BATTERY_INSTANTANEOUS_CHARGE_RATE, ENERGY, " mW"),
+            Property("Wheel ticks", VehiclePropertyIds.WHEEL_TICK, SPEED),
             Property("Odometer", VehiclePropertyIds.PERF_ODOMETER, MILEAGE, private = true),
             Property("Tyre pressure", VehiclePropertyIds.TIRE_PRESSURE, TIRES, " kPa"),
         )

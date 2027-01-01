@@ -5,6 +5,7 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.content.edit
 import androidx.core.database.getDoubleOrNull
 import androidx.core.database.getIntOrNull
 import androidx.core.database.sqlite.transaction
@@ -57,6 +58,12 @@ class TripDatabase(context: Context, name: String? = "trips.db", private val lim
 
     private fun addRefuels(db: SQLiteDatabase) =
         db.execSQL("CREATE TABLE refuel (id INTEGER PRIMARY KEY, time INTEGER NOT NULL, level_before REAL NOT NULL, level_after REAL NOT NULL, litres REAL)")
+
+    private val preferences = context.getSharedPreferences("fuel", Context.MODE_PRIVATE)
+
+    override var steady: Double?
+        get() = preferences.getFloat(STEADY, -1f).takeIf { it >= 0 }?.toDouble()
+        set(value) = preferences.edit { if (value == null) remove(STEADY) else putFloat(STEADY, value.toFloat()) }
 
     override fun newestRefuel(): Refuel? = refuels().firstOrNull()
 
@@ -191,6 +198,7 @@ class TripDatabase(context: Context, name: String? = "trips.db", private val lim
 
     companion object {
         const val VERSION = 2
+        const val STEADY = "steady"
 
         /** An hour of driving takes about 0.3 MB, so this is years. */
         const val LIMIT = 100L * 1024 * 1024

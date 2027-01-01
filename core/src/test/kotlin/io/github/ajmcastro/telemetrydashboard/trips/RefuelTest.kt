@@ -17,6 +17,7 @@ import org.junit.Test
 class RefuelTest {
     private val kept = mutableListOf<Refuel>()
     private val store = object : RefuelStore {
+        override var steady: Double? = null
         override fun newestRefuel() = kept.lastOrNull()
         override fun add(refuel: Refuel) = refuel.copy(id = kept.size + 1L).also { kept += it }
         override fun raise(id: Long, after: Double) = kept.replaceAll { if (it.id == id) it.copy(after = after) else it }
@@ -62,6 +63,19 @@ class RefuelTest {
     }
 
     @Test
+    fun `a level that climbs after a stop is no refuelling, and the next one is measured from its end`() {
+        // As on 1 January 2027: 36.4 L on arrival, 39.8 L three minutes later. Here it climbs on, by more than a refuelling.
+        watch = RefuelWatch(store, last.copy(fuelNow = 36.4))
+        level(36.4, 60)
+        for (i in 1..360) level(36.4 + i * 0.026, 1)
+        assertTrue(kept.isEmpty())
+        level(45.8, 40)
+        watch = RefuelWatch(store, last.copy(end = now, fuelNow = 36.4))
+        level(56.0, 20)
+        assertEquals("also when the app was ended meanwhile", 45.8, kept.single().before, 0.3)
+    }
+
+    @Test
     fun `measures from the lowest level, also without an earlier trip`() {
         watch = RefuelWatch(store, null)
         level(0.0, 3)
@@ -78,6 +92,7 @@ class RefuelTest {
         watch = RefuelWatch(store, last)
         level(56.0, 100)
         level(52.0, 100)
+        level(12.0, 60)
         assertEquals(1, kept.size)
         watch = RefuelWatch(store, last.copy(end = now, fuelNow = 12.0))
         level(50.0, 20)

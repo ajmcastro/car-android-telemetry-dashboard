@@ -5,7 +5,7 @@ weather and short driver alerts while driving, and a full telemetry dashboard wh
 built-in, installed through Google Play internal testing.
 
 **Status: M1 to M7 done. M5 to M8 passed their [car test](CAR_TEST.md#dashboard-and-trips-091) with 0.9.1, except for wrong icons.
-1.0 (M8) waits for the [first refuelling with 0.13.0](CAR_TEST.md#refuelling-0130).** Milestones start only when the owner says so, and each ends with something that can be run and reviewed. On
+1.0 (M8) waits for the [car test of 0.13.1](CAR_TEST.md#louder-alert-and-more-values-0131).** Milestones start only when the owner says so, and each ends with something that can be run and reviewed. On
 25 December 2026 the owner started M5 to M8 together, without a pause for the mock-up of M6.
 
 **Changed after the car test of 24 December 2026:** the Mazda refuses the OBD adapter, so version 1 uses the car's own data.
@@ -263,7 +263,8 @@ Results from the CX-5 are of 24 December 2026 ([car test](CAR_TEST.md#report)).
 | Engine speed | `ENGINE_RPM` | `CAR_ENGINE_DETAILED_3P`, run time | No |
 | Odometer | `PERF_ODOMETER` | `CAR_MILEAGE_3P`, run time | No |
 | Tyre pressure | `TIRE_PRESSURE` | `CAR_TIRES_3P`, run time | No |
-| Coolant, engine load, voltage | None for ordinary apps | – | Only with an adapter: [M9](#m9--obd-adapter-later) |
+| Coolant and oil temperature | `ENGINE_COOLANT_TEMP`, `ENGINE_OIL_TEMP` | `CAR_ENGINE_DETAILED`, system apps only | Can't be asked. Coolant only with an adapter: [M9](#m9--obd-adapter-later) |
+| Engine load, voltage | None for ordinary apps | – | Only with an adapter: [M9](#m9--obd-adapter-later) |
 
 Computed: distance from speed over time, and average consumption from the fuel level. Both are marked **estimated**; the
 fuel level moves in steps, so consumption only means something over a longer distance.
@@ -271,7 +272,7 @@ The [trip of 29 December 2026](CAR_TEST.md#two-full-rows-0121) showed that even 
 computer counted. The car offers apps neither its average consumption nor the fuel injected.
 
 Since 0.13.0 the pump corrects it: litres filled in, divided by the rise of the level, over the newest five refuellings that the driver entered, from 20 L on.
-A refuelling is a level at least 5 L higher for ten seconds. The factor applies to average use and fuel used, **not** to the litres left in the tank or the low
+A refuelling is a level at least 8 L above the last steady one for ten seconds (5 L above the lowest until 0.13.0, but the level climbs after a stop). The factor applies to average use and fuel used, **not** to the litres left in the tank or the low
 fuel alert: those follow the car's own gauge, which errs on the safe side.
 
 The app asks the car what it supports. A signal that isn't available has no card, instead of a card with a dash.
@@ -649,7 +650,7 @@ secret or personal data is in the repository.
   and only what pops up makes a sound. Canopy is none of these and doesn't pretend to be.
 - **0.9.1 plays its own two soft tones when a weather alert begins** (owner, 25 December 2026), only in `personal`, with a switch in Set up. It asks Android for the
   speakers first, so music gets quieter and a refusal keeps it silent. On the API 33 emulator it played once for two alerts, with the map in front.
-  In the car the example is heard over music. A real weather alert hasn't come yet.
+  In the car the example is heard over music. The first two real alerts, on 1 January 2027, weren't heard at 100 km/h. 0.13.1 is 12 dB louder.
 - **Fault found in the car, fixed in 0.9.2:** wrong icons after an update. See the [car test](CAR_TEST.md#dashboard-and-trips-091).
 - On both emulators: ten visits to detail screens while driving, the storm demo and its notifications, no crash.
 - Portrait works on the emulator with API 35.
@@ -815,6 +816,8 @@ An idea that wasn't examined: the iPhone app reads the adapter and passes the va
 **Facts measured by the iOS project on a CX-5**
 - CAN with 29-bit identifiers at 500 kbit/s; about 20 single-value requests per second.
 - No oil temperature (`5C`) and no outside temperature (`46`). "Cold engine" must use coolant.
+- Recorded on a trip of 295 km on 1 January 2027: coolant 56 °C at the start, 80 °C after 23 minutes, then 75 to 91 °C. The raw fuel level (`2F`) swings by many litres
+  while driving. The engine counts the fuel it injects over its lifetime, in steps of 0.01 L: the best source for fuel use.
 - The adapter keeps answering with the ignition off, and once stalled completely. Recovery must tell the two apart.
 - The adapter serves one device at a time. A paired phone or tablet may take it before the car does.
 - No profile has a redline yet, so no alert may depend on one.

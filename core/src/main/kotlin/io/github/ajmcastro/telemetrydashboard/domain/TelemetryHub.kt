@@ -5,6 +5,7 @@ import io.github.ajmcastro.telemetrydashboard.domain.model.Quality
 import io.github.ajmcastro.telemetrydashboard.domain.model.Reading
 import io.github.ajmcastro.telemetrydashboard.domain.model.Sample
 import io.github.ajmcastro.telemetrydashboard.domain.model.Signal
+import io.github.ajmcastro.telemetrydashboard.domain.trips.REFUELLED
 
 /**
  * The one place where all values meet. Every signal has a value, an age and a quality.
@@ -98,7 +99,6 @@ class TelemetryHub {
     }
 
     private companion object {
-        const val REFUELLED = 2.0 // litres
         const val MIN_FUEL = 1.0 // litres
         const val MIN_DISTANCE = 20.0 // km
     }

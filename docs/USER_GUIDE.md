@@ -57,7 +57,7 @@ important first. An amber line or mark is where an alert begins, and an amber fr
 - An alert ends a little later than it began, so that it doesn't flicker.
 - With the map in front, a new alert turns the car's bell red. It doesn't pop up, because Android allows that only for calls, messages and
   navigation.
-- Two soft tones tell you when a weather alert begins (`personal` only). Switch them off in Set up, under **Sound for a new alert**. Low fuel stays silent,
+- Two tones, played twice, tell you when a weather alert begins (`personal` only). Switch them off in Set up, under **Sound for a new alert**. Low fuel stays silent,
   because the car has its own warning.
 - **"No alerts, but some data is missing"** means that Canopy couldn't check everything, for example without a connection.
 
