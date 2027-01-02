@@ -2,7 +2,12 @@
 
 Dates are the days of the commits. Every version so far was for internal testing.
 
-## 0.13.1 (version code 16) – not released yet
+## 0.13.2 (version code 17) – not released yet
+
+### Changed
+- New launcher icon: a road under a canopy of trees, towards the sun. Notifications have their own version in one colour.
+
+## 0.13.1 (16) – 1 January 2027
 
 ### Fixed
 - A fuel level that climbs after a stop no longer counts as a refuelling. In the car it rose by more than 3 L within three minutes of parking. A refuelling is now a rise

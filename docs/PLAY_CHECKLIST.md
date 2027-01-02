@@ -61,6 +61,7 @@ Privacy policy: the address of [PRIVACY.md](../PRIVACY.md) on GitHub.
 ## Store listing
 
 Google asks for at least two landscape and two upright screenshots of the current version, from an emulator, without a car brand. They are in [images/store](images/store): two landscape, two upright, taken with 0.9.0.
+The [app icon](images/store/icon.png) is 512 × 512 px, a full square, because Google Play rounds the corners itself. It matches the launcher icon since 0.13.2.
 
 | Text | English | Portuguese |
 |---|---|---|

@@ -80,7 +80,7 @@ class TelemetryService : Service() {
             this, 0, Intent(this, TelemetryService::class.java).setAction(STOP), PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = Notification.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_canopy)
             .setContentTitle(getString(R.string.service_title))
             .setContentText(getString(R.string.service_text))
             .addAction(Notification.Action.Builder(null, getString(R.string.service_stop), stop).build())

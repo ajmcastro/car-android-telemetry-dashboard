@@ -1,24 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A canopy over the horizon, with the road leading to it. Everything stays inside the 66 dp safe circle. -->
+<!-- A road under a canopy of trees, towards the sun. Fills the whole area: every launcher cuts its own shape. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="54"
+                android:centerY="57"
+                android:gradientRadius="26">
+                <item android:offset="0" android:color="#FFF6D6" />
+                <item android:offset="0.45" android:color="#FFD27A" />
+                <item android:offset="1" android:color="#FF9E4A" />
+            </gradient>
+        </aapt:attr>
+    </path>
     <path
-        android:pathData="M30,59 A24,24 0 0 1 78,59"
-        android:strokeWidth="5"
-        android:strokeColor="#F2F6F8"
-        android:strokeLineCap="round" />
+        android:fillColor="#FFFFFF"
+        android:pathData="M48.4,57.5 a5.6,5.6 0 1 1 11.2,0 a5.6,5.6 0 1 1 -11.2,0 Z" />
     <path
-        android:pathData="M45,59 A9,9 0 0 1 63,59 Z"
-        android:fillColor="#FFB35C" />
+        android:fillType="evenOdd"
+        android:fillColor="#3FB79B"
+        android:pathData="M0,0 H108 V108 H0 Z M39.00,69.50 A4.20,4.20 0 0 1 39.00,62.00 A7.06,7.06 0 0 1 41.86,49.73 A5.61,5.61 0 0 1 49.36,43.07 A5.19,5.19 0 0 1 58.64,43.07 A5.61,5.61 0 0 1 66.14,49.73 A7.06,7.06 0 0 1 69.00,62.00 A4.20,4.20 0 0 1 69.00,69.50 Z" />
     <path
-        android:pathData="M28,59 H80"
-        android:strokeWidth="3"
-        android:strokeColor="#5CC8E8"
-        android:strokeLineCap="round" />
+        android:fillType="evenOdd"
+        android:fillColor="#178A84"
+        android:pathData="M0,0 H108 V108 H0 Z M30.00,74.00 A6.72,6.72 0 0 1 30.00,62.00 A9.68,9.68 0 0 1 33.22,45.02 A7.82,7.82 0 0 1 42.00,34.17 A7.06,7.06 0 0 1 54.00,30.32 A7.06,7.06 0 0 1 66.00,34.17 A7.82,7.82 0 0 1 74.78,45.02 A9.68,9.68 0 0 1 78.00,62.00 A6.72,6.72 0 0 1 78.00,74.00 Z" />
     <path
-        android:pathData="M51,65 H57 L62,79 H46 Z"
-        android:fillColor="#5CC8E8" />
+        android:fillType="evenOdd"
+        android:fillColor="#0B6570"
+        android:pathData="M0,0 H108 V108 H0 Z M19.50,79.25 A9.66,9.66 0 0 1 19.50,62.00 A12.18,12.18 0 0 1 22.92,40.52 A9.97,9.97 0 0 1 32.49,25.51 A8.95,8.95 0 0 1 46.32,17.49 A8.60,8.60 0 0 1 61.68,17.49 A8.95,8.95 0 0 1 75.51,25.51 A9.97,9.97 0 0 1 85.08,40.52 A12.18,12.18 0 0 1 88.50,62.00 A9.66,9.66 0 0 1 88.50,79.25 Z" />
+    <path
+        android:fillColor="#084650"
+        android:pathData="M54,62 L108,89 V108 H0 V89 Z" />
+    <path android:pathData="M52.6,62 H55.4 L79,108 H29 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="62"
+                android:endX="0"
+                android:endY="92">
+                <item android:offset="0" android:color="#FFE2A6" />
+                <item android:offset="0.35" android:color="#9CC9C6" />
+                <item android:offset="1" android:color="#DCEBEC" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#0A5560"
+        android:pathData="M53.67,66 H54.33 L54.49,69.5 H53.51 Z M53.33,73.5 H54.67 L54.94,79.5 H53.06 Z M52.79,85.5 H55.21 L55.63,95 H52.37 Z" />
 </vector>
