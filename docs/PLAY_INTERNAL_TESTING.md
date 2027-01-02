@@ -51,8 +51,8 @@ Google must have verified your identity first.
    because this app is only for cars.
 
 > [!IMPORTANT]
-> The first upload fixes the application ID for good: `io.github.ajmcastro.telemetrydashboard.personal`. If you forked
-> this project, change it first.
+> The first upload fixes the application ID for good. `io.github.ajmcastro.telemetrydashboard.personal` is taken: with your own copy of this project,
+> change `applicationId` in `app/build.gradle.kts` first. The build adds `.personal`.
 
 ## 4. Release to internal testing
 
@@ -81,7 +81,7 @@ From 0.2.0 the app keeps reading the car while another app is in front, so Play 
 
 1. On a computer or phone, accept the opt-in link with the car's Google account.
 2. With the same account, open the app's page in a browser:
-   `https://play.google.com/store/apps/details?id=io.github.ajmcastro.telemetrydashboard.personal`
+   `https://play.google.com/store/apps/details?id=` followed by your application ID, with `.personal` at the end
 3. Choose **Install** and pick the car from the list of devices. The car needs an internet connection to receive it.
 4. Until Google has reviewed the app once, Play may show a temporary name. Play Console shows it on the app's dashboard.
 5. If the car isn't offered, check the account, the opt-in and that the release is on the Automotive track. In Play

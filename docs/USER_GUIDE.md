@@ -1,7 +1,7 @@
 # User guide
 
 Canopy Drive shows the weather and short alerts while you drive, and a full dashboard while you're parked. This guide
-describes the `personal` version, 0.9.
+describes the `personal` version, 0.13.
 
 > [!IMPORTANT]
 > Canopy is **advisory only**. The forecast can be wrong and an alert can be missing. The car's own instruments and what you see
@@ -36,6 +36,8 @@ ignition is switched off.
 | **Ahead** | The weather straight on | 10, 20 and 30 minutes ahead, and your saved places |
 | **Alerts** | The most important alert and what to do | All alerts, and which couldn't be checked |
 | **Vehicle** | Outside temperature, fuel, range | **Gauges** (`personal` only): fuel, range, gear, outside temperature, this drive and alerts |
+
+![The gauges on the emulator](images/gauges.png)
 
 In `personal`, on cars with Car API 8, these pages show drawn instruments instead of rows, up to 14 when parked. While you drive, the car allows fewer, and shows the most
 important first. An amber line or mark is where an alert begins, and an amber frame means that this value is beyond it.
